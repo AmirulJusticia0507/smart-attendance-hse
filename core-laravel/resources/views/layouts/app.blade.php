@@ -24,6 +24,7 @@
         .badge-missing { background: #fef3c7; color: #92400e; }
         input[type=file] { display: block; margin: .5rem 0 1rem; }
     </style>
+    @stack('styles')
 </head>
 <body>
     <header>
@@ -47,5 +48,6 @@
 
         @yield('content')
     </main>
+    @stack('scripts')
 </body>
 </html>

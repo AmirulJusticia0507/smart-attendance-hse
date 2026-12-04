@@ -25,7 +25,7 @@
 - [x] **Python Worker:** Buat *script* `rtsp_worker.py` dengan integrasi **ByteTrack** dan mekanisme *cooldown* 5 menit per pelanggar.
 - [x] **Laravel 13:** Buat endpoint webhook `POST /api/internal/v1/safety-violations` (dikecualikan dari `PreventRequestForgery` dan diamankan via internal token).
 - [x] **Notifikasi:** Buat *Queue Job* di Laravel untuk mengirim foto bukti pelanggaran ke grup Telegram/WhatsApp tim HSE.
-- [ ] **UI:** Buat dashboard pemantauan pelanggaran K3 *real-time* beserta filter berdasarkan lokasi kamera dan tanggal.
+- [x] **UI:** Buat dashboard pemantauan pelanggaran K3 *real-time* beserta filter berdasarkan lokasi kamera dan tanggal.
 
 ## Fase 4: Pengujian, Optimasi, & Deployment
 - [ ] Tulis *Feature Test* (Pest PHP) di Laravel 13 untuk alur absensi dan webhook pelanggaran menggunakan *HTTP Mocking*.

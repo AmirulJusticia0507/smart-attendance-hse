@@ -21,6 +21,13 @@ class SafetyViolation extends Model
      */
     public const VIOLATION_TYPES = ['no-helmet', 'no-vest'];
 
+    /**
+     * Status tindak lanjut pelanggaran.
+     *
+     * @var list<string>
+     */
+    public const STATUSES = ['open', 'acknowledged', 'resolved'];
+
     protected $fillable = [
         'cctv_camera_id',
         'track_id',
