@@ -17,7 +17,8 @@ untuk proses panjang atau koneksi RTSP.
    `VISION_API_KEY`. `SESSION_DRIVER=cookie`, `SESSION_SECURE_COOKIE=true`,
    `SESSION_ENCRYPT=true`, dan `CACHE_STORE=array` sudah ditetapkan oleh
    `core-laravel/vercel.json` agar request web tidak bergantung pada storage lokal
-   atau Redis untuk sesi dan cache.
+   atau Redis untuk sesi dan cache. Log error Laravel diarahkan ke `stderr` agar
+   dapat diperiksa dari Runtime Logs Vercel.
 4. Arahkan `APP_URL` ke domain Vercel agar manifest dan service worker memakai
    origin yang benar.
 5. Jalankan migrasi PostgreSQL dari pipeline deploy yang memiliki akses ke DB,
