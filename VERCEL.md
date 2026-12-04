@@ -11,6 +11,8 @@ untuk proses panjang atau koneksi RTSP.
 2. Atur **Root Directory** ke `core-laravel` agar konfigurasi `core-laravel/vercel.json`
    dipakai dan Vercel tidak memperlakukan aplikasi Laravel sebagai situs Vite statis.
    Runtime `vercel-php@0.8.0` menyediakan PHP 8.4 yang dibutuhkan sintaks Symfony 8.
+   Build mengirim aset Vite/PWA sebagai static output terpisah dan meneruskan request
+   aplikasi ke `api/index.php` Laravel function.
 3. Tambahkan environment variable produksi melalui Vercel dashboard atau CLI:
    `APP_KEY`, `APP_URL`, `DB_CONNECTION=pgsql`, `DB_HOST`, `DB_PORT`,
    `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, `VISION_API_URL`, dan

@@ -1,19 +1,18 @@
 {
-    "version": 2,
-    "builds": [
-        {
-            "src": "public/index.php",
-            "use": "vercel-php@0.8.0"
-        },
-        {
-            "src": "public/**/*",
-            "use": "@vercel/static"
+    "$schema": "https://openapi.vercel.sh/vercel.json",
+    "framework": null,
+    "installCommand": "npm install --no-audit --no-fund",
+    "buildCommand": "npm run build:vercel",
+    "outputDirectory": ".vercel-static",
+    "functions": {
+        "api/index.php": {
+            "runtime": "vercel-php@0.8.0"
         }
-    ],
-    "routes": [
+    },
+    "rewrites": [
         {
-            "src": "/(.*)",
-            "dest": "public/index.php"
+            "source": "/(.*)",
+            "destination": "/api/index.php"
         }
     ],
     "env": {
