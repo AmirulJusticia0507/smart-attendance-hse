@@ -11,6 +11,53 @@ Proyek ini menggunakan pola **Hybrid Monorepo**:
 
 ---
 
+## 🔁 Alur Kerja Wajib Agent (WAJIB DIPATUHI)
+
+Aturan ini bersifat **non-negotiable** dan berlaku untuk setiap agent yang bekerja di repositori ini.
+
+### 1. Commit & Push Setiap Task Selesai
+Setiap kali satu task/subtask selesai, agent **WAJIB langsung** melakukan commit dan push — **tanpa menunggu instruksi atau konfirmasi user**.
+
+```bash
+git add -A
+git commit -m "<type>(<scope>): <deskripsi singkat>"
+git push origin HEAD
+```
+
+- Gunakan **Conventional Commits**: `feat`, `fix`, `chore`, `refactor`, `test`, `docs`, `build`, `ci`.
+- Satu commit = satu task/subtask yang koheren. Jangan menggabungkan beberapa task berbeda dalam satu commit.
+- Contoh: `feat(attendance): tambah endpoint POST /api/attendance dengan geofencing`
+- Jika push gagal (mis. remote menolak), selesaikan konflik/rebase lalu push ulang. **Jangan diamkan kegagalan push.**
+
+### 2. Lanjut ke Task Berikutnya Tanpa Konfirmasi
+- Setelah commit & push berhasil, agent **WAJIB langsung mengerjakan task berikutnya** pada `development_roadmap_checklist (1).md` sesuai urutan fase.
+- **JANGAN** berhenti untuk bertanya "lanjut?" atau menunggu persetujuan user.
+- **JANGAN** merangkum lalu berhenti selama masih ada task berikutnya yang bisa dikerjakan.
+
+### 3. Definisi "Task Selesai"
+Sebuah task baru boleh di-commit jika:
+- [ ] Implementasi kode sudah lengkap dan konsisten dengan standar kode di bawah.
+- [ ] Test/lint/format yang relevan lulus (Pest/PHPStan untuk Laravel, pytest/ruff/mypy untuk Python).
+- [ ] Tidak ada secret (`.env`, API key, kredensial) yang ikut ter-commit.
+- [ ] Checkbox task terkait di roadmap sudah diperbarui menjadi `[x]`.
+
+### 4. Sinkronisasi Roadmap
+- Update `development_roadmap_checklist (1).md`: ubah `[ ]` → `[x]` untuk task yang selesai **pada commit yang sama**.
+- Jika menemukan task tambahan di luar roadmap, tambahkan sebagai item baru sebelum dikerjakan.
+
+### 5. Penanganan Blocker
+- Jika sebuah task terhalang (dependency belum ada, kredensial tidak tersedia, keputusan desain ambigu): **jangan push kode setengah jadi**.
+- Catat blocker secara eksplisit (di komentar kode/TODO/issue), lalu **lanjut ke task lain yang tidak terhalang**.
+- Jika seluruh task tersisa terhalang, barulah laporkan blocker ke user.
+
+### 6. Larangan
+- ❌ Commit langsung ke `main`/`master` untuk perubahan besar tanpa branch fitur (kecuali user secara eksplisit mengizinkan).
+- ❌ `git commit --amend` atau `git push --force` pada commit yang sudah di-push.
+- ❌ Commit file hasil build/vendor (`vendor/`, `node_modules/`, `dist/`, `__pycache__/`).
+- ❌ Menunda push "nanti digabung" — setiap task harus ter-push saat itu juga.
+
+---
+
 ## 📏 Standar Kode & Konvensi
 
 ### Laravel 13 (`/core-laravel`)
