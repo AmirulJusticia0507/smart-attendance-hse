@@ -1,0 +1,110 @@
+name: visioguard
+
+services:
+  nginx:
+    image: nginx:1.27-alpine
+    ports:
+      - "${APP_PORT:-8000}:80"
+    volumes:
+      - ./core-laravel:/var/www/html:cached
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - laravel
+    networks:
+      - visioguard
+
+  laravel:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      args:
+        PHP_VERSION: "${PHP_VERSION:-8.4}"
+    working_dir: /var/www/html
+    volumes:
+      - ./core-laravel:/var/www/html:cached
+    environment:
+      APP_ENV: "${APP_ENV:-local}"
+    depends_on:
+      - postgres
+      - redis
+      - minio
+    networks:
+      - visioguard
+
+  vision:
+    build:
+      context: .
+      dockerfile: docker/python/Dockerfile
+      args:
+        PYTHON_VERSION: "${PYTHON_VERSION:-3.12}"
+    ports:
+      - "${VISION_PORT:-8001}:8000"
+    working_dir: /app
+    volumes:
+      - ./vision-python:/app:cached
+    environment:
+      VISION_API_KEY: "${VISION_API_KEY:-change-me}"
+      DATABASE_URL: "postgresql+psycopg://${DB_USERNAME:-visioguard}:${DB_PASSWORD:-secret}@postgres:5432/${DB_DATABASE:-visioguard}"
+      REDIS_URL: "redis://redis:6379/0"
+      S3_ENDPOINT: "http://minio:9000"
+      S3_ACCESS_KEY: "${MINIO_ROOT_USER:-minioadmin}"
+      S3_SECRET_KEY: "${MINIO_ROOT_PASSWORD:-minioadmin}"
+      S3_BUCKET: "${MINIO_BUCKET:-visioguard}"
+    depends_on:
+      - postgres
+      - redis
+      - minio
+    networks:
+      - visioguard
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: "${DB_DATABASE:-visioguard}"
+      POSTGRES_USER: "${DB_USERNAME:-visioguard}"
+      POSTGRES_PASSWORD: "${DB_PASSWORD:-secret}"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - visioguard
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redisdata:/data
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    networks:
+      - visioguard
+
+  minio:
+    image: minio/minio:RELEASE.2025-04-22T22-12-26Z
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: "${MINIO_ROOT_USER:-minioadmin}"
+      MINIO_ROOT_PASSWORD: "${MINIO_ROOT_PASSWORD:-minioadmin}"
+    volumes:
+      - miniodata:/data
+    ports:
+      - "${MINIO_PORT:-9000}:9000"
+      - "${MINIO_CONSOLE_PORT:-9001}:9001"
+    networks:
+      - visioguard
+
+volumes:
+  pgdata:
+  redisdata:
+  miniodata:
+
+networks:
+  visioguard:
+    driver: bridge

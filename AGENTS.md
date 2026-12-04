@@ -1,7 +1,7 @@
 # AGENTS.md — Aturan Wajib Agent
 
 Dokumen ini dibaca otomatis oleh agent (OpenCode / Claude / lainnya). Aturan di sini bersifat **wajib**.
-Konteks arsitektur, standar kode, dan anti-pattern lengkap ada di [`claude_code_instructions.md`](./claude_code_instructions.md).
+Konteks arsitektur, standar kode, dan anti-pattern lengkap ada di [`docs/development-guide.md`](./docs/development-guide.md).
 
 ---
 
@@ -18,7 +18,7 @@ Konteks arsitektur, standar kode, dan anti-pattern lengkap ada di [`claude_code_
 
 2. **Setelah push berhasil, langsung lanjut ke task berikutnya.** Jangan berhenti untuk bertanya "lanjut?" dan jangan menunggu persetujuan.
 
-3. **Update roadmap pada commit yang sama** — ubah `[ ]` → `[x]` di `development_roadmap_checklist (1).md`.
+3. **Update roadmap pada commit yang sama** — ubah `[ ]` → `[x]` di `docs/roadmap.md`.
 
 4. **Task dianggap selesai hanya jika:** kode lengkap, test/lint lulus, tidak ada secret ter-commit, checkbox roadmap diperbarui.
 
