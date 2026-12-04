@@ -7,30 +7,24 @@ from typing import AsyncIterator
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
-from pydantic_settings import BaseSettings, SettingsConfigDict
 from starlette.responses import Response
 
-
-class Settings(BaseSettings):
-    model_config = SettingsConfigDict(
-        env_file=".env",
-        env_file_encoding="utf-8",
-        case_sensitive=False,
-        extra="ignore",
-    )
-
-    vision_api_key: str
-    app_env: str = "local"
+from app.api.v1.face import router as face_router
+from app.core.config import get_settings
+from app.services.embedding_store import embedding_store
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-    settings = Settings()
+    settings = get_settings()
+
     if settings.app_env.lower() not in {"local", "development", "testing"}:
         if settings.vision_api_key.strip().lower() in {"change-me", "changeme", ""}:
             raise RuntimeError("VISION_API_KEY must be set to a non-placeholder value")
 
+    embedding_store.database_url = settings.database_url
     app.state.settings = settings
+
     yield
 
 
@@ -66,3 +60,6 @@ async def health() -> dict[str, str]:
 @app.get("/api/v1/health", tags=["operations"])
 async def authenticated_health() -> dict[str, str]:
     return {"status": "ok", "service": "vision"}
+
+
+app.include_router(face_router)
