@@ -53,6 +53,10 @@ class FaceEngine:
     def extract_embedding(self, data: bytes) -> tuple[list[float], float]:
         """Kembalikan (embedding 512-d ternormalisasi, skor deteksi)."""
         image = self.decode_image(data)
+        return self.extract_embedding_from_image(image)
+
+    def extract_embedding_from_image(self, image: Image.Image) -> tuple[list[float], float]:
+        """Ekstrak embedding dari gambar yang sudah didekode."""
         frame = np.asarray(image)[:, :, ::-1]  # RGB -> BGR untuk InsightFace
 
         faces = self._ensure_model().get(frame)
@@ -92,6 +96,11 @@ class FaceEngine:
         liveness khusus (mis. Silent-Face / MiniFASNet) sebelum go-live.
         """
         image = FaceEngine.decode_image(data)
+        return FaceEngine.liveness_score_from_image(image)
+
+    @staticmethod
+    def liveness_score_from_image(image: Image.Image) -> float:
+        """Hitung skor liveness dari gambar yang sudah didekode."""
         gray = np.asarray(image.convert("L"), dtype=np.float32)
 
         if gray.shape[0] < 3 or gray.shape[1] < 3:

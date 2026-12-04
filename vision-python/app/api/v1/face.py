@@ -4,6 +4,7 @@ import json
 from typing import Annotated
 
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile, status
+from starlette.concurrency import run_in_threadpool
 
 from app.core.config import get_settings
 from app.schemas.face import EnrollResponse, VerifyResponse
@@ -49,7 +50,7 @@ async def enroll(image: Annotated[UploadFile, File(...)]) -> EnrollResponse:
     data = await _read_image(image)
 
     try:
-        embedding, quality = face_engine.extract_embedding(data)
+        embedding, quality = await run_in_threadpool(face_engine.extract_embedding, data)
     except InvalidImageError as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(exc)) from exc
     except FaceNotFoundError as exc:
@@ -78,8 +79,11 @@ async def verify(
     settings = get_settings()
 
     try:
-        liveness = face_engine.liveness_score(data)
-        embedding, _quality = face_engine.extract_embedding(data)
+        decoded = await run_in_threadpool(face_engine.decode_image, data)
+        liveness = await run_in_threadpool(face_engine.liveness_score_from_image, decoded)
+        embedding, _quality = await run_in_threadpool(
+            face_engine.extract_embedding_from_image, decoded
+        )
     except InvalidImageError as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(exc)) from exc
     except FaceNotFoundError as exc:
@@ -102,7 +106,9 @@ async def verify(
             raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
 
     try:
-        confidence = face_engine.cosine_similarity(embedding, reference)
+        confidence = await run_in_threadpool(
+            face_engine.cosine_similarity, embedding, reference
+        )
     except ValueError as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(exc)) from exc
 

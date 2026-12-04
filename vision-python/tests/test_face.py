@@ -63,8 +63,16 @@ def test_verify_matches_reference_embedding(
     unit = [0.0] * 512
     unit[0] = 1.0
 
-    monkeypatch.setattr(engine_module.face_engine, "extract_embedding", lambda _data: (unit, 0.9))
-    monkeypatch.setattr(engine_module.face_engine, "liveness_score", lambda _data: 0.88)
+    monkeypatch.setattr(
+        engine_module.face_engine,
+        "extract_embedding_from_image",
+        lambda _image: (unit, 0.9),
+    )
+    monkeypatch.setattr(
+        engine_module.face_engine,
+        "liveness_score_from_image",
+        lambda _image: 0.88,
+    )
 
     response = client.post(
         "/api/v1/face/verify",

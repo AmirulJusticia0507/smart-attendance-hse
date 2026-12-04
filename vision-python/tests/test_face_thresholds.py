@@ -71,10 +71,14 @@ def test_verify_menerapkan_ambang_batas_kemiripan(
 ) -> None:
     monkeypatch.setattr(
         engine_module.face_engine,
-        "extract_embedding",
-        lambda _data: (_unit_direction(angle), 0.95),
+        "extract_embedding_from_image",
+        lambda _image: (_unit_direction(angle), 0.95),
     )
-    monkeypatch.setattr(engine_module.face_engine, "liveness_score", lambda _data: 0.90)
+    monkeypatch.setattr(
+        engine_module.face_engine,
+        "liveness_score_from_image",
+        lambda _image: 0.90,
+    )
 
     response = client.post(
         "/api/v1/face/verify",
@@ -95,10 +99,14 @@ def test_verify_menolak_foto_spoofing_yang_tidak_live(
 ) -> None:
     monkeypatch.setattr(
         engine_module.face_engine,
-        "extract_embedding",
-        lambda _data: ([1.0, 0.0], 0.95),
+        "extract_embedding_from_image",
+        lambda _image: ([1.0, 0.0], 0.95),
     )
-    monkeypatch.setattr(engine_module.face_engine, "liveness_score", lambda _data: 0.10)
+    monkeypatch.setattr(
+        engine_module.face_engine,
+        "liveness_score_from_image",
+        lambda _image: 0.10,
+    )
 
     response = client.post(
         "/api/v1/face/verify",

@@ -39,6 +39,8 @@
 - [x] Tulis dan jalankan *Unit Test* (`pytest`) di Python untuk menguji *threshold* wajah, penolakan input spoof sederhana, worker, dan PPE detector.
 - [ ] Lakukan *load testing* pada endpoint `/verify` untuk memastikan latensi di bawah 300ms per request.
   - [x] Sediakan harness `scripts/bench_verify.py` yang melaporkan mean/p50/p95/p99/max.
+  - [x] Jalankan 100 request nyata (concurrency 5, 5 warm-up) pada CPU lokal: p95 10.745,5 ms setelah inferensi dipindah ke thread pool dan gambar hanya didekode sekali.
+  - [ ] Target 300 ms belum tercapai; perlu akselerator/model lebih ringan dan benchmark ulang. Pengukuran ini memakai embedding sintetis sehingga tidak mencakup lookup PostgreSQL.
 - [x] Tambahkan PWA installable (manifest, service worker, dan app icon) untuk dashboard web.
 - [x] Tambahkan scaffold deployment Vercel untuk Laravel stateless dan dokumentasikan service eksternal yang wajib tetap persistent.
 - [x] Siapkan konfigurasi produksi HTTPS, script backup PostgreSQL, dan lifecycle policy bucket MinIO yang memakai masa retensi wajib dari operator.
