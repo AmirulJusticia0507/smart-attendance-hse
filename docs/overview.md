@@ -30,9 +30,9 @@
 
 ---
 
-## Rancangan Setup Local Development
+## Local Development
 
-Langkah setup di bawah adalah rancangan target. Belum bisa dijalankan karena source aplikasi, file `.env.example`, dan konfigurasi Docker belum tersedia.
+Repo sudah menyediakan skeleton Laravel, FastAPI, dan konfigurasi Docker Compose. Fitur absensi dan deteksi APD masih dalam roadmap.
 
 ### Prasyarat
 - Docker & Docker Compose terinstal
@@ -46,22 +46,23 @@ Langkah setup di bawah adalah rancangan target. Belum bisa dijalankan karena sou
    ```
 
 2. **Konfigurasi Environment**
-   Salin file `.env.example` pada masing-masing direktori layanan:
+   Salin konfigurasi root dan masing-masing layanan:
    ```bash
+   cp .env.example .env
    cp core-laravel/.env.example core-laravel/.env
    cp vision-python/.env.example vision-python/.env
    ```
-   Pastikan `VISION_API_KEY` bernilai sama di kedua file `.env` untuk autentikasi internal.
+   `VISION_API_KEY` pada root `.env` menjadi token bersama Laravel dan FastAPI. Nilai contoh hanya untuk development lokal.
 
 3. **Jalankan Kontainer Docker (PHP 8.4 & Python 3.12)**
    ```bash
-   docker-compose up -d --build
+   docker compose up -d --build
    ```
 
 4. **Migrasi Database & Seeding (Laravel 13)**
    ```bash
-   docker-compose exec laravel php artisan key:generate
-   docker-compose exec laravel php artisan migrate --seed
+   docker compose exec laravel php artisan key:generate
+   docker compose exec laravel php artisan migrate --seed
    ```
 
 5. **Akses Layanan**

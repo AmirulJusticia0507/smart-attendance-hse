@@ -2,7 +2,7 @@
 
 Platform terintegrasi berbasis **hybrid monorepo** yang menggabungkan **Laravel 13 (PHP 8.4)** sebagai *Core Enterprise & HRIS* dengan **Python 3.12 (FastAPI + Computer Vision)** untuk verifikasi kehadiran biometrik dan pemantauan kepatuhan Alat Pelindung Diri (APD) secara *real-time* dari CCTV.
 
-> **Status: perencanaan.** Repo ini berisi dokumentasi desain. Source aplikasi, `docker-compose.yml`, dan migrasi database belum tersedia. Panduan di bawah menjelaskan rancangan target dan belum dapat dijalankan.
+> **Status: fondasi awal.** Monorepo sudah berisi skeleton Laravel 13, layanan FastAPI dengan autentikasi internal, dan Docker Compose untuk layanan pendukung. Fitur absensi, enrollment wajah, dan deteksi APD belum diimplementasikan.
 
 ---
 
@@ -116,23 +116,21 @@ graph TD
 
 ```text
 smart-attendance-hse/
-├── core-laravel/           # Direncanakan: aplikasi Laravel 13
-├── vision-python/          # Direncanakan: microservice FastAPI
-├── docker/                 # Direncanakan: konfigurasi layanan
+├── core-laravel/           # Laravel 13, model, migrasi, dan konfigurasi
+├── vision-python/          # FastAPI, API wajah, dan layanan embedding
+├── docker/                 # Dockerfile PHP/Python dan konfigurasi Nginx
 ├── docs/
 │   ├── architecture.md
 │   ├── development-guide.md
 │   ├── overview.md
 │   └── roadmap.md
-├── docker-compose.yml      # Belum dibuat
+├── docker-compose.yml
 └── README.md
 ```
 
 ---
 
-## 🚀 Rancangan Setup Local Development
-
-Langkah berikut adalah target setup setelah layanan pada Fase 1 dibuat. Perintah ini belum dapat dijalankan dari repo saat ini karena direktori aplikasi dan file konfigurasi belum tersedia.
+## 🚀 Local Development
 
 ### Prasyarat
 - Docker & Docker Compose
@@ -148,25 +146,26 @@ Langkah berikut adalah target setup setelah layanan pada Fase 1 dibuat. Perintah
 
 2. **Konfigurasi environment**
    ```bash
+   cp .env.example .env
    cp core-laravel/.env.example core-laravel/.env
    cp vision-python/.env.example vision-python/.env
    ```
-   Pastikan `VISION_API_KEY` bernilai **sama** di kedua file `.env` untuk autentikasi internal.
+   `VISION_API_KEY` pada root `.env` menjadi token bersama Laravel dan FastAPI. Nilai pada contoh hanya untuk development lokal.
 
 3. **Jalankan kontainer**
    ```bash
-   docker-compose up -d --build
+   docker compose up -d --build
    ```
 
 4. **Migrasi & seeding database**
    ```bash
-   docker-compose exec laravel php artisan key:generate
-   docker-compose exec laravel php artisan migrate --seed
+   docker compose exec laravel php artisan key:generate
+   docker compose exec laravel php artisan migrate --seed
    ```
 
 5. **Akses layanan**
 
-| Layanan (rancangan) | URL lokal yang direncanakan |
+| Layanan | URL lokal |
 | :--- | :--- |
 | Web Dashboard (Laravel) | `http://localhost:8000` |
 | AI Engine Swagger Docs (FastAPI) | `http://localhost:8001/docs` |
@@ -279,11 +278,11 @@ Endpoint berikut masih berupa rancangan; belum ada server yang mengimplementasik
 ## 🗺️ Roadmap
 
 ### Fase 1 — Infrastruktur & Fondasi Monorepo
-- [ ] Struktur folder monorepo (`/core-laravel`, `/vision-python`, `/docker`)
-- [ ] `docker-compose.yml`: `nginx`, `laravel` (PHP 8.4-FPM), `vision` (Python 3.12), `postgres` (`pgvector/pgvector:pg16`), `redis`, `minio`
-- [ ] Instal Laravel 13 + konfigurasi PostgreSQL, Redis, disk S3 (MinIO)
-- [ ] `Queue::route()` untuk antrean `alerts` dan `default`
-- [ ] Skeleton FastAPI + middleware `X-Internal-Token`
+- [x] Struktur folder monorepo (`/core-laravel`, `/vision-python`, `/docker`)
+- [x] `docker-compose.yml`: `nginx`, `laravel` (PHP 8.4-FPM), `vision` (Python 3.12), `postgres` (`pgvector/pgvector:pg16`), `redis`, `minio`
+- [x] Instal Laravel 13 + konfigurasi PostgreSQL, Redis, disk S3 (MinIO)
+- [x] `Queue::route()` untuk antrean `alerts` dan `default`
+- [x] Skeleton FastAPI + middleware `X-Internal-Token`
 
 ### Fase 2 — Smart Attendance (Biometrik)
 - [ ] Migrasi `employees`, `employee_face_embeddings` (kolom `vector`), `attendances`

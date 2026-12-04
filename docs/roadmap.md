@@ -11,9 +11,9 @@
 
 ## Fase 2: Modul Smart Attendance (Biometrik)
 - [x] **Database:** Buat migrasi Laravel untuk tabel `employees`, `employee_face_embeddings` (ekstensi `vector`), dan `attendances`.
-- [ ] **Python AI:** Implementasikan endpoint `POST /api/v1/face/enroll` menggunakan InsightFace untuk menghasilkan *512-d embedding*.
-- [ ] **Python AI:** Implementasikan endpoint `POST /api/v1/face/verify` dengan pengecekan *Liveness* (Anti-Spoofing) dan *Cosine Similarity*.
-- [ ] **Laravel 13:** Buat `VisionService.php` untuk komunikasi HTTP dengan FastAPI (termasuk *timeout* dan *retry handling*).
+- [x] **Python AI:** Implementasikan endpoint `POST /api/v1/face/enroll` menggunakan InsightFace untuk menghasilkan *512-d embedding*.
+- [x] **Python AI:** Implementasikan endpoint `POST /api/v1/face/verify` dengan pengecekan *Liveness* (Anti-Spoofing) dan *Cosine Similarity*.
+- [x] **Laravel 13:** Buat `VisionService.php` untuk komunikasi HTTP dengan FastAPI (termasuk *timeout* dan *retry handling*).
 - [ ] **Laravel 13:** Buat API endpoint `POST /api/attendance` lengkap dengan validasi geofencing (radius GPS kantor/proyek).
 - [ ] **UI:** Buat halaman pendaftaran wajah karyawan di dashboard admin HR.
 

@@ -35,5 +35,6 @@ COPY core-laravel/composer.json core-laravel/composer.lock ./
 RUN composer install --no-dev --prefer-dist --no-interaction --no-scripts
 
 COPY core-laravel/ ./
+RUN php artisan package:discover --ansi
 
 CMD ["php-fpm"]
