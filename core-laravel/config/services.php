@@ -35,4 +35,10 @@ return [
         ],
     ],
 
+    'vision' => [
+        'url' => env('VISION_API_URL', 'http://vision:8000'),
+        'key' => env('VISION_API_KEY'),
+        'timeout' => (int) env('VISION_API_TIMEOUT', 15),
+    ],
+
 ];
