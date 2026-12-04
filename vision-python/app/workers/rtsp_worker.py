@@ -215,18 +215,16 @@ class ViolationNotifier:
             except (httpx.HTTPError, OSError) as exc:
                 last_error = exc
                 logger.warning(
-                    "Gagal mengirim pelanggaran %s (percobaan %d/%d): %s",
+                    "Gagal mengirim pelanggaran %s (percobaan %d/%d; %s)",
                     event.violation_type,
                     attempt + 1,
                     attempts,
-                    exc,
+                    type(exc).__name__,
                 )
                 if attempt + 1 < attempts:
                     time.sleep(min(2.0, 0.5 * (attempt + 1)))
 
-        raise RuntimeError(
-            f"Gagal mengirim pelanggaran {event.violation_type} ke {self.base_url}"
-        ) from last_error
+        raise RuntimeError(f"Gagal mengirim pelanggaran {event.violation_type}") from last_error
 
     def close(self) -> None:
         self._client.close()
@@ -260,22 +258,37 @@ class RtspWorker:
 
     def run(self) -> None:
         cv2 = _import_cv2()
-        capture = cv2.VideoCapture(self.camera.rtsp_url)
-
-        if not capture.isOpened():
-            logger.error("Tidak dapat membuka stream kamera %s", self.camera.name)
+        capture: Any | None = None
 
         try:
             while not self._stop.is_set():
+                if capture is None or not capture.isOpened():
+                    if capture is not None:
+                        capture.release()
+
+                    capture = cv2.VideoCapture(self.camera.rtsp_url)
+                    if not capture.isOpened():
+                        logger.error(
+                            "Tidak dapat membuka stream kamera %s; mencoba lagi dalam %d detik",
+                            self.camera.name,
+                            self.reconnect_seconds,
+                        )
+                        capture.release()
+                        capture = None
+                        self._stop.wait(self.reconnect_seconds)
+                        continue
+
                 ok, frame = capture.read()
 
                 if not ok or frame is None:
                     logger.warning(
-                        "Frame kamera %s tidak terbaca, mencoba lagi dalam %d detik",
+                        "Frame kamera %s tidak terbaca; membuka ulang stream dalam %d detik",
                         self.camera.name,
                         self.reconnect_seconds,
                     )
-                    time.sleep(self.reconnect_seconds)
+                    capture.release()
+                    capture = None
+                    self._stop.wait(self.reconnect_seconds)
                     continue
 
                 for result in self._track(frame):
@@ -283,7 +296,8 @@ class RtspWorker:
 
                 self.cooldown.prune()
         finally:
-            capture.release()
+            if capture is not None:
+                capture.release()
 
     def _track(self, frame: np.ndarray) -> Iterable[Any]:
         model = self.detector.model()

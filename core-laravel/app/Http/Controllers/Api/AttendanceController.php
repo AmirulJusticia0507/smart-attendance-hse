@@ -23,7 +23,7 @@ class AttendanceController extends Controller
         try {
             $attendance = $attendanceService->record(
                 $employee,
-                $request->safe()->only(['latitude', 'longitude']),
+                $request->safe()->only(['action', 'latitude', 'longitude']),
                 $request->file('selfie'),
             );
         } catch (VisionServiceException $exception) {

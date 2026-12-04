@@ -11,7 +11,10 @@ use App\Jobs\SendSafetyViolationAlert;
 use App\Models\CctvCamera;
 use App\Models\SafetyViolation;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\Response;
+use Throwable;
 
 class SafetyViolationController extends Controller
 {
@@ -21,26 +24,43 @@ class SafetyViolationController extends Controller
 
         $camera = CctvCamera::query()->findOrFail($validated['camera_id']);
 
+        $disk = (string) config('filesystems.default', 's3');
         $evidencePath = $request->file('evidence')->store(
             'safety-violations/'.now()->format('Y/m/d'),
-            (string) config('filesystems.default', 's3'),
+            $disk,
         );
 
-        $violation = SafetyViolation::query()->create([
-            'cctv_camera_id' => $camera->id,
-            'track_id' => $validated['track_id'] ?? null,
-            'violation_type' => $validated['violation_type'],
-            'confidence' => $validated['confidence'],
-            'detected_at' => $validated['detected_at'],
-            'evidence_path' => $evidencePath,
-            'status' => 'open',
-            'metadata' => [
-                'camera_name' => $camera->name,
-                'camera_location' => $camera->location,
-            ],
-        ]);
+        if (! is_string($evidencePath) || $evidencePath === '') {
+            return response()->json([
+                'message' => 'Bukti pelanggaran tidak berhasil disimpan.',
+            ], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
 
-        $camera->forceFill(['last_seen_at' => now()])->save();
+        try {
+            $violation = DB::transaction(function () use ($camera, $validated, $evidencePath): SafetyViolation {
+                $violation = SafetyViolation::query()->create([
+                    'cctv_camera_id' => $camera->id,
+                    'track_id' => $validated['track_id'] ?? null,
+                    'violation_type' => $validated['violation_type'],
+                    'confidence' => $validated['confidence'],
+                    'detected_at' => $validated['detected_at'],
+                    'evidence_path' => $evidencePath,
+                    'status' => 'open',
+                    'metadata' => [
+                        'camera_name' => $camera->name,
+                        'camera_location' => $camera->location,
+                    ],
+                ]);
+
+                $camera->forceFill(['last_seen_at' => now()])->save();
+
+                return $violation;
+            });
+        } catch (Throwable $exception) {
+            Storage::disk($disk)->delete($evidencePath);
+
+            throw $exception;
+        }
 
         SendSafetyViolationAlert::dispatch($violation->id);
 

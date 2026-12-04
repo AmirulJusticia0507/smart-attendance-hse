@@ -19,6 +19,7 @@ class StoreAttendanceRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'action' => ['required', 'in:check_in,check_out'],
             'selfie' => ['required', 'image', 'mimes:jpeg,jpg,png', 'max:5120'],
             'latitude' => ['required', 'numeric', 'between:-90,90'],
             'longitude' => ['required', 'numeric', 'between:-180,180'],

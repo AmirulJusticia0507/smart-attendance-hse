@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use RuntimeException;
+use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Throwable;
 
 class AttendanceService
@@ -19,7 +20,7 @@ class AttendanceService
     public function __construct(private readonly VisionService $vision) {}
 
     /**
-     * @param  array{latitude: float|string, longitude: float|string}  $data
+     * @param  array{action: string, latitude: float|string, longitude: float|string}  $data
      */
     public function record(Employee $employee, array $data, UploadedFile $selfie): Attendance
     {
@@ -77,30 +78,33 @@ class AttendanceService
                 $attendance = Attendance::query()
                     ->where('employee_id', $employee->id)
                     ->whereDate('attendance_date', now()->toDateString())
-                    ->first() ?? new Attendance([
+                    ->first();
+
+                if ($data['action'] === 'check_in' && $attendance !== null) {
+                    throw new ConflictHttpException('Absensi masuk hari ini sudah tercatat.');
+                }
+
+                if ($data['action'] === 'check_out' && ($attendance === null || $attendance->check_out_at !== null)) {
+                    throw new ConflictHttpException('Absensi masuk belum tercatat atau absensi hari ini sudah selesai.');
+                }
+
+                if ($data['action'] === 'check_out') {
+                    $attendance->check_out_at = now();
+                    $attendance->check_out_selfie_path = $path;
+                    $attendance->check_out_latitude = $data['latitude'];
+                    $attendance->check_out_longitude = $data['longitude'];
+                } else {
+                    $attendance = new Attendance([
                         'employee_id' => $employee->id,
                         'attendance_date' => now()->toDateString(),
                     ]);
-
-                if ($attendance->exists && $attendance->check_out_at !== null) {
-                    throw ValidationException::withMessages([
-                        'attendance' => 'Absensi hari ini sudah selesai.',
-                    ]);
-                }
-
-                $attendance->fill([
-                    'location_label' => $site->name,
-                    'selfie_path' => $path,
-                    'face_confidence' => $verification['confidence'] ?? null,
-                    'latitude' => $data['latitude'],
-                    'longitude' => $data['longitude'],
-                ]);
-
-                if ($attendance->exists) {
-                    $attendance->check_out_at = now();
-                } else {
                     $attendance->check_in_at = now();
                     $attendance->status = 'present';
+                    $attendance->location_label = $site->name;
+                    $attendance->selfie_path = $path;
+                    $attendance->face_confidence = $verification['confidence'] ?? null;
+                    $attendance->latitude = $data['latitude'];
+                    $attendance->longitude = $data['longitude'];
                 }
 
                 $attendance->save();
