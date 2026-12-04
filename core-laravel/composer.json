@@ -48,7 +48,9 @@
             "@php artisan dev"
         ],
         "vercel": [
-            "@php artisan package:discover --ansi"
+            "@php artisan package:discover --ansi",
+            "npm install --no-audit --no-fund",
+            "npm run build"
         ],
         "test": [
             "@php artisan config:clear --ansi @no_additional_args",
