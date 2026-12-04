@@ -90,3 +90,10 @@ Webhook pelanggaran internal tersedia pada `POST /api/internal/v1/safety-violati
 - [Arsitektur](docs/architecture.md)
 - [Roadmap](docs/roadmap.md)
 - [Panduan pengembangan](docs/development-guide.md)
+## Native iOS
+
+Client native SwiftUI tersedia di [`ios/VisioGuard`](ios/VisioGuard). Aplikasi
+menggunakan kamera, Core Location, Keychain, dan API Laravel Sanctum.
+
+> Jangan menaruh kredensial produksi di source code. Ubah `APIConfig.baseURL`
+> untuk environment yang dipakai dan gunakan HTTPS pada produksi.

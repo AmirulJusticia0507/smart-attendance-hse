@@ -33,6 +33,7 @@
 > Baseline tersedia dan loader siap. Validasi pada rekaman kamera proyek serta tuning threshold tetap diperlukan sebelum penggunaan operasional.
 
 ## Fase 4: Pengujian, Optimasi, & Deployment
+- [x] Tambahkan client native iOS SwiftUI untuk login, kamera selfie, Core Location, Keychain, dan check-in/check-out.
 - [ ] Tulis *Feature Test* (Pest PHP) di Laravel 13 untuk alur absensi dan webhook pelanggaran menggunakan *HTTP Mocking*.
 - [ ] Tulis *Unit Test* (`pytest`) di Python untuk menguji akurasi *threshold* wajah dan penolakan foto *spoofing*.
 - [ ] Lakukan *load testing* pada endpoint `/verify` untuk memastikan latensi di bawah 300ms per request.
