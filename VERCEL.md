@@ -14,7 +14,10 @@ untuk proses panjang atau koneksi RTSP.
 3. Tambahkan environment variable produksi melalui Vercel dashboard atau CLI:
    `APP_KEY`, `APP_URL`, `DB_CONNECTION=pgsql`, `DB_HOST`, `DB_PORT`,
    `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, `VISION_API_URL`, dan
-   `VISION_API_KEY`.
+   `VISION_API_KEY`. `SESSION_DRIVER=cookie`, `SESSION_SECURE_COOKIE=true`,
+   `SESSION_ENCRYPT=true`, dan `CACHE_STORE=array` sudah ditetapkan oleh
+   `core-laravel/vercel.json` agar request web tidak bergantung pada storage lokal
+   atau Redis untuk sesi dan cache.
 4. Arahkan `APP_URL` ke domain Vercel agar manifest dan service worker memakai
    origin yang benar.
 5. Jalankan migrasi PostgreSQL dari pipeline deploy yang memiliki akses ke DB,

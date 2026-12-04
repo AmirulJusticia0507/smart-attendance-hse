@@ -18,6 +18,10 @@
     ],
     "env": {
         "APP_ENV": "production",
-        "APP_DEBUG": "false"
+        "APP_DEBUG": "false",
+        "SESSION_DRIVER": "cookie",
+        "SESSION_SECURE_COOKIE": "true",
+        "SESSION_ENCRYPT": "true",
+        "CACHE_STORE": "array"
     }
 }
