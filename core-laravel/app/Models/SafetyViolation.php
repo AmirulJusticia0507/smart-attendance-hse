@@ -4,14 +4,22 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use Database\Factories\SafetyViolationFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class SafetyViolation extends Model
 {
-    /** @use HasFactory<\Database\Factories\SafetyViolationFactory> */
+    /** @use HasFactory<SafetyViolationFactory> */
     use HasFactory;
+
+    /**
+     * Jenis pelanggaran APD yang dihasilkan model deteksi.
+     *
+     * @var list<string>
+     */
+    public const VIOLATION_TYPES = ['no-helmet', 'no-vest'];
 
     protected $fillable = [
         'cctv_camera_id',

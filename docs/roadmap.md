@@ -23,7 +23,7 @@
   - [x] Scaffold `vision-python/models/` (kontrak kelas + panduan ekspor) dan `PpeDetector` dengan lazy-load, ambang batas, serta penandaan pelanggaran.
   - [ ] Bobot terlatih tersedia di `vision-python/models/` lalu diset melalui `PPE_MODEL_PATH` (terblokir: dataset/bobot belum tersedia di repo).
 - [x] **Python Worker:** Buat *script* `rtsp_worker.py` dengan integrasi **ByteTrack** dan mekanisme *cooldown* 5 menit per pelanggar.
-- [ ] **Laravel 13:** Buat endpoint webhook `POST /api/internal/v1/safety-violations` (dikecualikan dari `PreventRequestForgery` dan diamankan via internal token).
+- [x] **Laravel 13:** Buat endpoint webhook `POST /api/internal/v1/safety-violations` (dikecualikan dari `PreventRequestForgery` dan diamankan via internal token).
 - [x] **Notifikasi:** Buat *Queue Job* di Laravel untuk mengirim foto bukti pelanggaran ke grup Telegram/WhatsApp tim HSE.
 - [ ] **UI:** Buat dashboard pemantauan pelanggaran K3 *real-time* beserta filter berdasarkan lokasi kamera dan tanggal.
 
