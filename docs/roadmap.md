@@ -18,7 +18,7 @@
 - [x] **UI:** Buat halaman pendaftaran wajah karyawan di dashboard admin HR.
 
 ## Fase 3: Modul Keamanan & Kepatuhan APD (Real-time CCTV)
-- [ ] **Database:** Buat migrasi untuk tabel `cctv_cameras` dan `safety_violations`.
+- [x] **Database:** Buat migrasi untuk tabel `cctv_cameras` dan `safety_violations`.
 - [ ] **Python AI:** Siapkan model **YOLOv8** (format ONNX/TensorRT) untuk deteksi kelas `helmet`, `no-helmet`, `vest`, dan `no-vest`.
 - [ ] **Python Worker:** Buat *script* `rtsp_worker.py` dengan integrasi **ByteTrack** dan mekanisme *cooldown* 5 menit per pelanggar.
 - [ ] **Laravel 13:** Buat endpoint webhook `POST /api/internal/v1/safety-violations` (dikecualikan dari `PreventRequestForgery` dan diamankan via internal token).
