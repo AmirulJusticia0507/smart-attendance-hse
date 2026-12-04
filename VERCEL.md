@@ -17,7 +17,8 @@ untuk proses panjang atau koneksi RTSP.
    `APP_KEY`, `APP_URL`, `DB_CONNECTION=pgsql`, `DB_HOST`, `DB_PORT`,
    `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, `VISION_API_URL`, dan
    `VISION_API_KEY`. `SESSION_DRIVER=cookie`, `SESSION_SECURE_COOKIE=true`,
-   `SESSION_ENCRYPT=true`, dan `CACHE_STORE=array` sudah ditetapkan oleh
+   `SESSION_ENCRYPT=true`, `CACHE_STORE=array`, dan `VIEW_COMPILED_PATH=/tmp`
+   sudah ditetapkan oleh
    `core-laravel/vercel.json` agar request web tidak bergantung pada storage lokal
    atau Redis untuk sesi dan cache. Log error Laravel diarahkan ke `stderr` agar
    dapat diperiksa dari Runtime Logs Vercel.

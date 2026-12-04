@@ -22,6 +22,7 @@
         "SESSION_SECURE_COOKIE": "true",
         "SESSION_ENCRYPT": "true",
         "CACHE_STORE": "array",
+        "VIEW_COMPILED_PATH": "/tmp",
         "LOG_CHANNEL": "stderr",
         "LOG_LEVEL": "error"
     }
