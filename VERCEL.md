@@ -7,8 +7,9 @@ untuk proses panjang atau koneksi RTSP.
 
 ## Setup
 
-1. Import repository ini ke Vercel.
-2. Biarkan **Root Directory** di root repository.
+1. Import repository ini ke Vercel sebagai project `core-laravel`.
+2. Atur **Root Directory** ke `core-laravel` agar konfigurasi `core-laravel/vercel.json`
+   dipakai dan Vercel tidak memperlakukan aplikasi Laravel sebagai situs Vite statis.
 3. Tambahkan environment variable produksi melalui Vercel dashboard atau CLI:
    `APP_KEY`, `APP_URL`, `DB_CONNECTION=pgsql`, `DB_HOST`, `DB_PORT`,
    `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, `VISION_API_URL`, dan
@@ -27,6 +28,8 @@ untuk proses panjang atau koneksi RTSP.
 - Jangan menaruh `APP_KEY`, password database, token Telegram, atau
   `VISION_API_KEY` di repository.
 
-Untuk aplikasi internal yang memerlukan queue, PostgreSQL private network, dan
+Jika project sebelumnya dibuat dengan Root Directory `core-laravel` tetapi build
+mencari folder `dist`, commit konfigurasi `core-laravel/vercel.json` terbaru lalu
+redeploy. Untuk aplikasi internal yang memerlukan queue, PostgreSQL private network, dan
 RTSP terus-menerus, deployment Docker pada VPS/Kubernetes lebih tepat daripada
 menjadikan Vercel sebagai satu-satunya platform.
