@@ -41,4 +41,9 @@ return [
         'timeout' => (int) env('VISION_API_TIMEOUT', 15),
     ],
 
+    'hse_telegram' => [
+        'bot_token' => env('HSE_TELEGRAM_BOT_TOKEN'),
+        'chat_id' => env('HSE_TELEGRAM_CHAT_ID'),
+    ],
+
 ];
