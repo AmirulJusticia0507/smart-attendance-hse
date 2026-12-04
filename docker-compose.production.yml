@@ -1,0 +1,64 @@
+services:
+  nginx:
+    ports: !override
+      - "80:80"
+      - "443:443"
+    volumes: !override
+      - ./core-laravel/public:/var/www/html/public:ro
+      - ./docker/nginx/production.conf:/etc/nginx/conf.d/default.conf:ro
+      - ${TLS_CERT_DIR:?Set TLS_CERT_DIR with fullchain.pem and privkey.pem}:/etc/nginx/tls:ro
+
+  laravel:
+    volumes: !override []
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_KEY: "${APP_KEY:?Set APP_KEY from core-laravel/.env in the deployment environment}"
+      APP_URL: "${APP_URL:?Set APP_URL to the public https URL}"
+      LOG_LEVEL: warning
+      SESSION_SECURE_COOKIE: "true"
+      SESSION_ENCRYPT: "true"
+      DB_USERNAME: "${DB_USERNAME:?Set DB_USERNAME}"
+      DB_PASSWORD: "${DB_PASSWORD:?Set a unique DB_PASSWORD}"
+      AWS_ACCESS_KEY_ID: "${MINIO_ROOT_USER:?Set MINIO_ROOT_USER}"
+      AWS_SECRET_ACCESS_KEY: "${MINIO_ROOT_PASSWORD:?Set MINIO_ROOT_PASSWORD}"
+      VISION_API_KEY: "${VISION_API_KEY:?Set a random VISION_API_KEY with at least 32 characters}"
+
+  queue-worker:
+    volumes: !override []
+
+  vision:
+    ports: !override []
+    volumes: !override []
+    environment:
+      APP_ENV: production
+      VISION_API_KEY: "${VISION_API_KEY:?Set a random VISION_API_KEY with at least 32 characters}"
+    build:
+      args:
+        INSTALL_AI_DEPS: "true"
+    command: !override
+      - uvicorn
+      - app.main:app
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+
+  postgres:
+    ports: !override []
+    environment:
+      POSTGRES_USER: "${DB_USERNAME:?Set DB_USERNAME}"
+      POSTGRES_PASSWORD: "${DB_PASSWORD:?Set a unique DB_PASSWORD}"
+
+  redis:
+    ports: !override []
+
+  minio:
+    ports: !override []
+    environment:
+      MINIO_ROOT_USER: "${MINIO_ROOT_USER:?Set MINIO_ROOT_USER}"
+      MINIO_ROOT_PASSWORD: "${MINIO_ROOT_PASSWORD:?Set MINIO_ROOT_PASSWORD}"
+
+  minio-init:
+    environment:
+      MINIO_EVIDENCE_RETENTION_DAYS: "${MINIO_EVIDENCE_RETENTION_DAYS:?Set retention days according to your approved data-retention policy}"

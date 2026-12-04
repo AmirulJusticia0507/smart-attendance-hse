@@ -55,6 +55,23 @@ class SafetyViolationWebhookTest extends TestCase
         $this->assertDatabaseCount('safety_violations', 0);
     }
 
+    public function test_menolak_konfigurasi_token_lemah_di_production(): void
+    {
+        config()->set('app.env', 'production');
+        config()->set('services.vision.key', 'local-development-key');
+
+        $camera = $this->camera();
+
+        $response = $this->postJson(
+            '/api/internal/v1/safety-violations',
+            $this->payload($camera),
+            ['X-Internal-Token' => 'local-development-key'],
+        );
+
+        $response->assertServiceUnavailable();
+        $this->assertDatabaseCount('safety_violations', 0);
+    }
+
     public function test_menyimpan_pelanggaran_dan_mengantrekan_notifikasi(): void
     {
         Queue::fake();

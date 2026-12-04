@@ -90,6 +90,7 @@ Webhook pelanggaran internal tersedia pada `POST /api/internal/v1/safety-violati
 - [Arsitektur](docs/architecture.md)
 - [Roadmap](docs/roadmap.md)
 - [Panduan pengembangan](docs/development-guide.md)
+- [Panduan deployment produksi](docs/production-deployment.md)
 ## Native iOS
 
 Client native SwiftUI tersedia di [`ios/VisioGuard`](ios/VisioGuard). Aplikasi

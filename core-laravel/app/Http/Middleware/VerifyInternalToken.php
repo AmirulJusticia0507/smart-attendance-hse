@@ -17,6 +17,17 @@ class VerifyInternalToken
     {
         $expected = (string) config('services.vision.key', '');
         $provided = (string) $request->header('X-Internal-Token', '');
+        $normalizedExpected = strtolower(trim($expected));
+        $weakProductionKey = config('app.env') === 'production'
+            && (strlen(trim($expected)) < 32
+                || in_array($normalizedExpected, ['change-me', 'changeme', 'local-development-key', 'secret'], true));
+
+        if ($weakProductionKey) {
+            return response()->json(
+                ['message' => 'Internal authentication is not configured securely.'],
+                Response::HTTP_SERVICE_UNAVAILABLE,
+            );
+        }
 
         if ($expected === '' || ! hash_equals($expected, $provided)) {
             return response()->json(

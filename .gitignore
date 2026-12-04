@@ -2,6 +2,7 @@
 .env.*
 !.env.example
 *.log
+backups/
 .DS_Store
 .idea
 .vscode
