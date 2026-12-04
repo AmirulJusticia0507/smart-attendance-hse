@@ -20,6 +20,7 @@ class Employee extends Model
 
     protected $fillable = [
         'user_id',
+        'work_site_id',
         'employee_code',
         'full_name',
         'department',
@@ -42,6 +43,11 @@ class Employee extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function workSite(): BelongsTo
+    {
+        return $this->belongsTo(WorkSite::class);
     }
 
     public function faceEmbeddings(): HasMany

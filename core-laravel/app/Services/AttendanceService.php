@@ -6,16 +6,17 @@ namespace App\Services;
 
 use App\Models\Attendance;
 use App\Models\Employee;
+use App\Models\WorkSite;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
+use RuntimeException;
+use Throwable;
 
 class AttendanceService
 {
-    public function __construct(private readonly VisionService $vision)
-    {
-    }
+    public function __construct(private readonly VisionService $vision) {}
 
     /**
      * @param  array{latitude: float|string, longitude: float|string, location_label?: string|null}  $data
@@ -25,24 +26,30 @@ class AttendanceService
         $latitude = (float) $data['latitude'];
         $longitude = (float) $data['longitude'];
 
-        $office = $this->matchOffice($latitude, $longitude);
+        $site = $employee->workSite;
 
-        $reference = $employee->faceEmbeddings()
-            ->where('is_active', true)
-            ->latest('id')
-            ->first();
-
-        if ($reference === null) {
+        if ($employee->status !== 'active') {
             throw ValidationException::withMessages([
-                'selfie' => 'Wajah karyawan belum terdaftar. Lakukan enrollment terlebih dahulu.',
+                'employee' => 'Status karyawan tidak aktif.',
+            ]);
+        }
+
+        if ($site === null || ! $site->is_active) {
+            throw ValidationException::withMessages([
+                'work_site' => 'Akun karyawan belum memiliki lokasi kerja aktif.',
+            ]);
+        }
+
+        if ($this->distanceInMeters($latitude, $longitude, $site) > $site->radius_meters) {
+            throw ValidationException::withMessages([
+                'latitude' => 'Anda berada di luar radius lokasi absensi yang diizinkan.',
             ]);
         }
 
         $verification = $this->vision->verify(
             $employee->id,
             (string) $selfie->get(),
-            $reference->embedding,
-            $selfie->getClientOriginalName(),
+            filename: $selfie->getClientOriginalName(),
         );
 
         if (! ($verification['is_live'] ?? false)) {
@@ -59,68 +66,63 @@ class AttendanceService
 
         $path = $selfie->store('attendances/'.now()->format('Y/m/d'), 's3');
 
-        return DB::transaction(function () use ($employee, $data, $office, $path, $verification): Attendance {
-            $attendance = Attendance::query()->firstOrNew([
-                'employee_id' => $employee->id,
-                'attendance_date' => now()->toDateString(),
-            ]);
-
-            $attendance->fill([
-                'location_label' => $data['location_label'] ?? $office['name'],
-                'selfie_path' => $path,
-                'face_confidence' => $verification['confidence'] ?? null,
-                'latitude' => $data['latitude'],
-                'longitude' => $data['longitude'],
-            ]);
-
-            if ($attendance->exists) {
-                $attendance->check_out_at = now();
-            } else {
-                $attendance->check_in_at = now();
-                $attendance->status = 'present';
-            }
-
-            $attendance->save();
-
-            return $attendance->refresh();
-        });
-    }
-
-    /**
-     * @return array{name: string, latitude: float, longitude: float, radius_meters: int}
-     */
-    private function matchOffice(float $latitude, float $longitude): array
-    {
-        /** @var array<int, array{name: string, latitude: float, longitude: float, radius_meters: int}> $offices */
-        $offices = config('attendance.offices', []);
-
-        foreach ($offices as $office) {
-            $distance = $this->distanceInMeters(
-                $latitude,
-                $longitude,
-                (float) $office['latitude'],
-                (float) $office['longitude'],
-            );
-
-            if ($distance <= (float) $office['radius_meters']) {
-                return $office;
-            }
+        if (! is_string($path) || $path === '') {
+            throw new RuntimeException('Bukti absensi tidak berhasil disimpan.');
         }
 
-        throw ValidationException::withMessages([
-            'latitude' => 'Anda berada di luar radius lokasi absensi yang diizinkan.',
-        ]);
+        try {
+            return DB::transaction(function () use ($employee, $data, $site, $path, $verification): Attendance {
+                Employee::query()->lockForUpdate()->findOrFail($employee->id);
+
+                $attendance = Attendance::query()
+                    ->where('employee_id', $employee->id)
+                    ->whereDate('attendance_date', now()->toDateString())
+                    ->first() ?? new Attendance([
+                        'employee_id' => $employee->id,
+                        'attendance_date' => now()->toDateString(),
+                    ]);
+
+                if ($attendance->exists && $attendance->check_out_at !== null) {
+                    throw ValidationException::withMessages([
+                        'attendance' => 'Absensi hari ini sudah selesai.',
+                    ]);
+                }
+
+                $attendance->fill([
+                    'location_label' => $site->name,
+                    'selfie_path' => $path,
+                    'face_confidence' => $verification['confidence'] ?? null,
+                    'latitude' => $data['latitude'],
+                    'longitude' => $data['longitude'],
+                ]);
+
+                if ($attendance->exists) {
+                    $attendance->check_out_at = now();
+                } else {
+                    $attendance->check_in_at = now();
+                    $attendance->status = 'present';
+                }
+
+                $attendance->save();
+
+                return $attendance->refresh();
+            });
+        } catch (Throwable $exception) {
+            Storage::disk('s3')->delete($path);
+
+            throw $exception;
+        }
     }
 
-    private function distanceInMeters(float $lat1, float $lon1, float $lat2, float $lon2): float
+    private function distanceInMeters(float $latitude, float $longitude, WorkSite $site): float
     {
         $earthRadius = 6371000.0;
 
-        $deltaLat = deg2rad($lat2 - $lat1);
-        $deltaLon = deg2rad($lon2 - $lon1);
+        $deltaLat = deg2rad($site->latitude - $latitude);
+        $deltaLon = deg2rad($site->longitude - $longitude);
 
         $a = sin($deltaLat / 2) ** 2
-            + cos(deg2rad($lat1)) * cos(deg2rad($lat2)) * sin($deltaLon / 2) ** 2;
+            + cos(deg2rad($latitude)) * cos(deg2rad($site->latitude)) * sin($deltaLon / 2) ** 2;
 
         return 2 * $earthRadius * asin(min(1.0, sqrt($a)));
     }

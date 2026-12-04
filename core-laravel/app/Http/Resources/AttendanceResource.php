@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Resources;
 
+use App\Models\Attendance;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-/** @mixin \App\Models\Attendance */
+/** @mixin Attendance */
 class AttendanceResource extends JsonResource
 {
     /**
@@ -24,7 +25,6 @@ class AttendanceResource extends JsonResource
             'status' => $this->status,
             'location_label' => $this->location_label,
             'face_confidence' => $this->face_confidence,
-            'selfie_path' => $this->selfie_path,
         ];
     }
 }

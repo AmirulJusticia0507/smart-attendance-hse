@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api;
 
+use App\Exceptions\VisionServiceException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreAttendanceRequest;
 use App\Http\Resources\AttendanceResource;
@@ -19,11 +20,19 @@ class AttendanceController extends Controller
 
         abort_if($employee === null, Response::HTTP_FORBIDDEN, 'Akun belum terhubung ke data karyawan.');
 
-        $attendance = $attendanceService->record(
-            $employee,
-            $request->safe()->only(['latitude', 'longitude', 'location_label']),
-            $request->file('selfie'),
-        );
+        try {
+            $attendance = $attendanceService->record(
+                $employee,
+                $request->safe()->only(['latitude', 'longitude']),
+                $request->file('selfie'),
+            );
+        } catch (VisionServiceException $exception) {
+            report($exception);
+
+            return response()->json([
+                'message' => 'Layanan verifikasi wajah sedang tidak tersedia. Coba lagi nanti.',
+            ], Response::HTTP_SERVICE_UNAVAILABLE);
+        }
 
         return (new AttendanceResource($attendance))
             ->response()

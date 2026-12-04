@@ -6,6 +6,7 @@ namespace Tests\Feature;
 
 use App\Models\Employee;
 use App\Models\User;
+use App\Models\WorkSite;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
@@ -25,14 +26,6 @@ class AttendanceTest extends TestCase
 
         config()->set('services.vision.url', 'http://vision.test');
         config()->set('services.vision.key', 'secret-key');
-        config()->set('attendance.offices', [
-            [
-                'name' => 'Kantor Pusat',
-                'latitude' => -6.2,
-                'longitude' => 106.8,
-                'radius_meters' => 100,
-            ],
-        ]);
     }
 
     public function test_absensi_berhasil_di_dalam_geofence(): void
@@ -68,6 +61,37 @@ class AttendanceTest extends TestCase
             'status' => 'present',
         ]);
         Storage::disk('s3')->assertExists($attendance->selfie_path);
+    }
+
+    public function test_check_out_pada_absensi_kedua(): void
+    {
+        [$user] = $this->employeeWithFace();
+
+        Http::fake([
+            'vision.test/*' => Http::response([
+                'is_match' => true,
+                'confidence' => 0.92,
+                'liveness_score' => 0.95,
+                'is_live' => true,
+                'threshold' => 0.45,
+            ]),
+        ]);
+
+        Sanctum::actingAs($user);
+
+        $payload = [
+            'selfie' => UploadedFile::fake()->image('selfie.jpg'),
+            'latitude' => -6.2,
+            'longitude' => 106.8,
+        ];
+
+        $this->post('/api/attendance', $payload, ['Accept' => 'application/json'])->assertCreated();
+
+        $this->post('/api/attendance', $payload, ['Accept' => 'application/json'])
+            ->assertCreated()
+            ->assertJsonPath('data.check_out_at', fn ($value) => $value !== null);
+
+        $this->assertDatabaseCount('attendances', 1);
     }
 
     public function test_absensi_ditolak_di_luar_geofence(): void
@@ -133,8 +157,17 @@ class AttendanceTest extends TestCase
     {
         $user = User::factory()->create();
 
+        $site = WorkSite::query()->create([
+            'name' => 'Kantor Pusat',
+            'latitude' => -6.2,
+            'longitude' => 106.8,
+            'radius_meters' => 100,
+            'is_active' => true,
+        ]);
+
         $employee = Employee::query()->create([
             'user_id' => $user->id,
+            'work_site_id' => $site->id,
             'employee_code' => 'EMP-0001',
             'full_name' => 'Budi Santoso',
             'department' => 'HSE',
