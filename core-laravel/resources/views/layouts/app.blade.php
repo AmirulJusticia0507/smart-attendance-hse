@@ -4,6 +4,12 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'VisioGuard HR')</title>
+    <meta name="theme-color" content="#0f172a">
+    <meta name="description" content="VisioGuard smart attendance dan pemantauan keselamatan kerja">
+    <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
+    <link rel="icon" href="{{ asset('icons/icon.svg') }}" type="image/svg+xml">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
     <style>
         body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; background: #f3f5f9; color: #1f2937; }
         header { background: #0f172a; color: #fff; padding: 1rem 2rem; }
@@ -49,5 +55,10 @@
         @yield('content')
     </main>
     @stack('scripts')
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => navigator.serviceWorker.register('{{ asset('sw.js') }}'));
+        }
+    </script>
 </body>
 </html>

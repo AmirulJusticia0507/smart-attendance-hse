@@ -1,0 +1,32 @@
+# Deployment Vercel
+
+Vercel dapat dipakai sebagai deployment edge/serverless untuk endpoint Laravel
+yang stateless dan aset PWA. PostgreSQL, Redis, MinIO, worker queue, dan worker
+RTSP tetap harus berjalan pada layanan terpisah; Vercel bukan host yang cocok
+untuk proses panjang atau koneksi RTSP.
+
+## Setup
+
+1. Import repository ini ke Vercel.
+2. Biarkan **Root Directory** di root repository.
+3. Tambahkan environment variable produksi melalui Vercel dashboard atau CLI:
+   `APP_KEY`, `APP_URL`, `DB_CONNECTION=pgsql`, `DB_HOST`, `DB_PORT`,
+   `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, `VISION_API_URL`, dan
+   `VISION_API_KEY`.
+4. Arahkan `APP_URL` ke domain Vercel agar manifest dan service worker memakai
+   origin yang benar.
+5. Jalankan migrasi PostgreSQL dari pipeline deploy yang memiliki akses ke DB,
+   bukan dari function Vercel yang menangani request.
+
+## Batasan arsitektur
+
+- Queue `alerts` harus diproses oleh worker Laravel/Redis di platform persistent.
+- FastAPI Vision sebaiknya dideploy pada container service terpisah dengan GPU
+  atau CPU yang persisten.
+- `RTSP_WORKER` harus berjalan di VM/container yang dapat mempertahankan stream.
+- Jangan menaruh `APP_KEY`, password database, token Telegram, atau
+  `VISION_API_KEY` di repository.
+
+Untuk aplikasi internal yang memerlukan queue, PostgreSQL private network, dan
+RTSP terus-menerus, deployment Docker pada VPS/Kubernetes lebih tepat daripada
+menjadikan Vercel sebagai satu-satunya platform.

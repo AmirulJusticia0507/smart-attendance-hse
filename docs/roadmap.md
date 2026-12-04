@@ -22,18 +22,20 @@
 
 ## Fase 3: Modul Keamanan & Kepatuhan APD (Real-time CCTV)
 - [x] **Database:** Buat migrasi untuk tabel `cctv_cameras` dan `safety_violations`.
-- [ ] **Python AI:** Siapkan model **YOLOv8** (format ONNX/TensorRT) untuk deteksi kelas `helmet`, `no-helmet`, `vest`, dan `no-vest`.
+- [x] **Python AI:** Siapkan baseline model **YOLOv8** untuk deteksi kelas `helmet`, `no-helmet`, `vest`, dan `no-vest`.
   - [x] Scaffold `vision-python/models/` (kontrak kelas + panduan ekspor) dan `PpeDetector` dengan lazy-load, ambang batas, serta penandaan pelanggaran.
-  - [ ] Bobot terlatih tersedia di `vision-python/models/` lalu diset melalui `PPE_MODEL_PATH` (terblokir: dataset/bobot belum tersedia di repo).
+  - [x] Bobot baseline tersedia di `vision-python/models/ppe-compliance-yolov8.pt` dan dikonfigurasi melalui `PPE_MODEL_PATH`.
 - [x] **Python Worker:** Buat *script* `rtsp_worker.py` dengan integrasi **ByteTrack** dan mekanisme *cooldown* 5 menit per pelanggar.
 - [x] **Laravel 13:** Buat endpoint webhook `POST /api/internal/v1/safety-violations` (dikecualikan dari `PreventRequestForgery` dan diamankan via internal token).
 - [x] **Notifikasi:** Buat *Queue Job* di Laravel untuk mengirim foto bukti pelanggaran ke grup Telegram/WhatsApp tim HSE.
 - [x] **UI:** Buat dashboard pemantauan pelanggaran K3 *real-time* beserta filter berdasarkan lokasi kamera dan tanggal.
 
-> Deteksi APD belum dapat dijalankan end-to-end sebelum bobot model terlatih tersedia; kontrak model dan loader sudah disiapkan.
+> Baseline tersedia dan loader siap. Validasi pada rekaman kamera proyek serta tuning threshold tetap diperlukan sebelum penggunaan operasional.
 
 ## Fase 4: Pengujian, Optimasi, & Deployment
 - [ ] Tulis *Feature Test* (Pest PHP) di Laravel 13 untuk alur absensi dan webhook pelanggaran menggunakan *HTTP Mocking*.
 - [ ] Tulis *Unit Test* (`pytest`) di Python untuk menguji akurasi *threshold* wajah dan penolakan foto *spoofing*.
 - [ ] Lakukan *load testing* pada endpoint `/verify` untuk memastikan latensi di bawah 300ms per request.
+- [x] Tambahkan PWA installable (manifest, service worker, dan app icon) untuk dashboard web.
+- [x] Tambahkan scaffold deployment Vercel untuk Laravel stateless dan dokumentasikan service eksternal yang wajib tetap persistent.
 - [ ] Siapkan konfigurasi produksi (HTTPS, backup otomatis PostgreSQL, dan *lifecycle policy* bucket MinIO).
