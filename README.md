@@ -116,18 +116,17 @@ graph TD
 
 ```text
 smart-attendance-hse/
-├── core-laravel/                  # (belum ada) Aplikasi Laravel 13
-├── vision-python/                 # (belum ada) Microservice FastAPI
-├── docker/                        # (belum ada) Konfigurasi Nginx, PHP, dsb.
-├── docker-compose.yml             # (belum ada)
-├── README.md                      # Dokumen ini
-├── claude_code_instructions.md    # Aturan & konteks pengembangan
-├── development_roadmap_checklist (1).md
-├── project_overview_setup (1).md
-└── system_architecture_diagrams (1).md
+├── core-laravel/           # Direncanakan: aplikasi Laravel 13
+├── vision-python/          # Direncanakan: microservice FastAPI
+├── docker/                 # Direncanakan: konfigurasi layanan
+├── docs/
+│   ├── architecture.md
+│   ├── development-guide.md
+│   ├── overview.md
+│   └── roadmap.md
+├── docker-compose.yml      # Belum dibuat
+└── README.md
 ```
-
-> 📝 Nama file dokumen masih mengandung akhiran `(1)` dari hasil unduhan. Disarankan dirapikan menjadi `docs/roadmap.md`, `docs/architecture.md`, dan `docs/setup.md`.
 
 ---
 
@@ -168,10 +167,10 @@ Langkah berikut adalah target setup setelah layanan pada Fase 1 dibuat. Perintah
 5. **Akses layanan**
 
 | Layanan (rancangan) | URL lokal yang direncanakan |
-   | :--- | :--- |
-   | Web Dashboard (Laravel) | http://localhost:8000 |
-   | AI Engine Swagger Docs (FastAPI) | http://localhost:8001/docs |
-   | MinIO Console | http://localhost:9001 |
+| :--- | :--- |
+| Web Dashboard (Laravel) | `http://localhost:8000` |
+| AI Engine Swagger Docs (FastAPI) | `http://localhost:8001/docs` |
+| MinIO Console | `http://localhost:9001` |
 
 ---
 
