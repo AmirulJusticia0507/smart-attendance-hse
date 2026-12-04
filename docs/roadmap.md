@@ -6,7 +6,7 @@
 - [x] Inisialisasi struktur folder monorepo (`/core-laravel`, `/vision-python`, `/docker`).
 - [x] Buat `docker-compose.yml` dengan layanan: `nginx`, `laravel` (**PHP 8.4-FPM**), `vision` (Python 3.12), `postgres` (image `pgvector/pgvector:pg16`), `redis`, dan `minio`.
 - [x] Instal **Laravel 13** di `/core-laravel` dan konfigurasi koneksi PostgreSQL, Redis, serta disk S3 (MinIO).
-- [ ] Konfigurasi `Queue::route()` di Laravel 13 untuk memisahkan antrean `alerts` (notifikasi K3) dan `default`.
+- [x] Konfigurasi `Queue::route()` di Laravel 13 untuk memisahkan antrean `alerts` (notifikasi K3) dan `default`.
 - [ ] Buat skeleton aplikasi **FastAPI** di `/vision-python` dengan middleware verifikasi `X-Internal-Token`.
 
 ## Fase 2: Modul Smart Attendance (Biometrik)
