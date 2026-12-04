@@ -15,7 +15,7 @@
 - [x] **Python AI:** Implementasikan endpoint `POST /api/v1/face/verify` dengan pengecekan *Liveness* (Anti-Spoofing) dan *Cosine Similarity*.
 - [x] **Laravel 13:** Buat `VisionService.php` untuk komunikasi HTTP dengan FastAPI (termasuk *timeout* dan *retry handling*).
 - [x] **Laravel 13:** Buat API endpoint `POST /api/attendance` lengkap dengan validasi geofencing (radius GPS kantor/proyek).
-- [ ] **UI:** Buat halaman pendaftaran wajah karyawan di dashboard admin HR.
+- [x] **UI:** Buat halaman pendaftaran wajah karyawan di dashboard admin HR.
 
 ## Fase 3: Modul Keamanan & Kepatuhan APD (Real-time CCTV)
 - [ ] **Database:** Buat migrasi untuk tabel `cctv_cameras` dan `safety_violations`.
