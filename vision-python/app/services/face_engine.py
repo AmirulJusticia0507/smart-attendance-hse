@@ -59,7 +59,10 @@ class FaceEngine:
         if not faces:
             raise FaceNotFoundError("Wajah tidak terdeteksi pada gambar")
 
-        face = max(faces, key=lambda item: (item.bbox[2] - item.bbox[0]) * (item.bbox[3] - item.bbox[1]))
+        face = max(
+            faces,
+            key=lambda item: (item.bbox[2] - item.bbox[0]) * (item.bbox[3] - item.bbox[1]),
+        )
         embedding = np.asarray(face.embedding, dtype=np.float32)
         norm = float(np.linalg.norm(embedding))
         if norm == 0.0:

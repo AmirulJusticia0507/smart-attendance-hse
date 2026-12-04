@@ -3,3 +3,5 @@
 insightface>=0.7.3
 onnxruntime>=1.20
 opencv-python-headless>=4.10
+# Ultralytics YOLOv8 untuk deteksi APD (helmet/vest) pada CCTV.
+ultralytics>=8.3,<9.0

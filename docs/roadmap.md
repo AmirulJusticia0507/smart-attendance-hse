@@ -20,6 +20,8 @@
 ## Fase 3: Modul Keamanan & Kepatuhan APD (Real-time CCTV)
 - [x] **Database:** Buat migrasi untuk tabel `cctv_cameras` dan `safety_violations`.
 - [ ] **Python AI:** Siapkan model **YOLOv8** (format ONNX/TensorRT) untuk deteksi kelas `helmet`, `no-helmet`, `vest`, dan `no-vest`.
+  - [x] Scaffold `vision-python/models/` (kontrak kelas + panduan ekspor) dan `PpeDetector` dengan lazy-load, ambang batas, serta penandaan pelanggaran.
+  - [ ] Bobot terlatih tersedia di `vision-python/models/` lalu diset melalui `PPE_MODEL_PATH` (terblokir: dataset/bobot belum tersedia di repo).
 - [ ] **Python Worker:** Buat *script* `rtsp_worker.py` dengan integrasi **ByteTrack** dan mekanisme *cooldown* 5 menit per pelanggar.
 - [ ] **Laravel 13:** Buat endpoint webhook `POST /api/internal/v1/safety-violations` (dikecualikan dari `PreventRequestForgery` dan diamankan via internal token).
 - [ ] **Notifikasi:** Buat *Queue Job* di Laravel untuk mengirim foto bukti pelanggaran ke grup Telegram/WhatsApp tim HSE.

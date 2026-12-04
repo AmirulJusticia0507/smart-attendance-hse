@@ -1,9 +1,8 @@
 from __future__ import annotations
 
 import secrets
-from collections.abc import Awaitable, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
-from typing import AsyncIterator
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
@@ -18,9 +17,11 @@ from app.services.embedding_store import embedding_store
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     settings = get_settings()
 
-    if settings.app_env.lower() not in {"local", "development", "testing"}:
-        if settings.vision_api_key.strip().lower() in {"change-me", "changeme", ""}:
-            raise RuntimeError("VISION_API_KEY must be set to a non-placeholder value")
+    is_local_env = settings.app_env.lower() in {"local", "development", "testing"}
+    is_placeholder_key = settings.vision_api_key.strip().lower() in {"change-me", "changeme", ""}
+
+    if not is_local_env and is_placeholder_key:
+        raise RuntimeError("VISION_API_KEY must be set to a non-placeholder value")
 
     embedding_store.database_url = settings.database_url
     app.state.settings = settings

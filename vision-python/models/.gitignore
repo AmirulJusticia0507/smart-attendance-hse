@@ -1,0 +1,9 @@
+# Bobot model tidak di-commit karena berukuran besar (puluhan-ratusan MB).
+*.pt
+*.pth
+*.onnx
+*.engine
+*.trt
+*.tflite
+*.openvino
+runs/

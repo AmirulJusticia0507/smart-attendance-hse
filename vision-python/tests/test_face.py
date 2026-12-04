@@ -9,10 +9,10 @@ from PIL import Image
 
 os.environ.setdefault("VISION_API_KEY", "test-key")
 
-from fastapi.testclient import TestClient  # noqa: E402
+from fastapi.testclient import TestClient
 
-from app.main import app  # noqa: E402
-from app.services import face_engine as engine_module  # noqa: E402
+from app.main import app
+from app.services import face_engine as engine_module
 
 HEADERS = {"X-Internal-Token": "test-key"}
 
@@ -80,9 +80,7 @@ def test_verify_matches_reference_embedding(
     assert payload["is_live"] is True
 
 
-def test_verify_rejects_non_image(
-    client: TestClient, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_verify_rejects_non_image(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
     response = client.post(
         "/api/v1/face/verify",
         data={"employee_id": "1"},

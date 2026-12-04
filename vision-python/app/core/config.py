@@ -24,6 +24,15 @@ class Settings(BaseSettings):
     liveness_threshold: float = 0.50
     face_model_name: str = "buffalo_l"
 
+    # Deteksi APD (PPE) berbasis YOLOv8/Ultralytics.
+    ppe_model_path: str | None = None
+    ppe_confidence_threshold: float = 0.35
+    ppe_iou_threshold: float = 0.45
+    ppe_image_size: int = 640
+    ppe_device: str = "cpu"
+    # Jeda antar notifikasi untuk pelanggar/track yang sama.
+    ppe_cooldown_seconds: int = 300
+
     database_url: str | None = None
 
 

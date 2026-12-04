@@ -27,10 +27,9 @@ class EmbeddingStore:
             "ORDER BY id DESC LIMIT 1"
         )
 
-        with psycopg.connect(self._dsn()) as connection:
-            with connection.cursor() as cursor:
-                cursor.execute(query, (employee_id,))
-                row = cursor.fetchone()
+        with psycopg.connect(self._dsn()) as connection, connection.cursor() as cursor:
+            cursor.execute(query, (employee_id,))
+            row = cursor.fetchone()
 
         if row is None:
             raise EmbeddingNotFoundError(
