@@ -7,9 +7,11 @@ services:
       - "${APP_PORT:-8000}:80"
     volumes:
       - ./core-laravel:/var/www/html:cached
+      - laravel-vendor:/var/www/html/vendor
       - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
     depends_on:
-      - laravel
+      laravel:
+        condition: service_started
     networks:
       - visioguard
 
@@ -24,10 +26,36 @@ services:
       - ./core-laravel:/var/www/html:cached
     environment:
       APP_ENV: "${APP_ENV:-local}"
+      APP_DEBUG: "${APP_DEBUG:-true}"
+      APP_URL: "${APP_URL:-http://localhost:8000}"
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: "${DB_DATABASE:-visioguard}"
+      DB_USERNAME: "${DB_USERNAME:-visioguard}"
+      DB_PASSWORD: "${DB_PASSWORD:-secret}"
+      REDIS_CLIENT: phpredis
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      CACHE_STORE: redis
+      SESSION_DRIVER: redis
+      QUEUE_CONNECTION: redis
+      FILESYSTEM_DISK: s3
+      AWS_ACCESS_KEY_ID: "${MINIO_ROOT_USER:-minioadmin}"
+      AWS_SECRET_ACCESS_KEY: "${MINIO_ROOT_PASSWORD:-minioadmin}"
+      AWS_DEFAULT_REGION: us-east-1
+      AWS_BUCKET: "${MINIO_BUCKET:-visioguard}"
+      AWS_ENDPOINT: http://minio:9000
+      AWS_USE_PATH_STYLE_ENDPOINT: "true"
+      VISION_API_URL: http://vision:8000
+      VISION_API_KEY: "${VISION_API_KEY:?Set VISION_API_KEY in the root .env file}"
     depends_on:
-      - postgres
-      - redis
-      - minio
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
     networks:
       - visioguard
 
@@ -43,7 +71,7 @@ services:
     volumes:
       - ./vision-python:/app:cached
     environment:
-      VISION_API_KEY: "${VISION_API_KEY:-change-me}"
+      VISION_API_KEY: "${VISION_API_KEY:?Set VISION_API_KEY in the root .env file}"
       DATABASE_URL: "postgresql+psycopg://${DB_USERNAME:-visioguard}:${DB_PASSWORD:-secret}@postgres:5432/${DB_DATABASE:-visioguard}"
       REDIS_URL: "redis://redis:6379/0"
       S3_ENDPOINT: "http://minio:9000"
@@ -51,9 +79,10 @@ services:
       S3_SECRET_KEY: "${MINIO_ROOT_PASSWORD:-minioadmin}"
       S3_BUCKET: "${MINIO_BUCKET:-visioguard}"
     depends_on:
-      - postgres
-      - redis
-      - minio
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
     networks:
       - visioguard
     command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
@@ -83,6 +112,11 @@ services:
       - redisdata:/data
     ports:
       - "${REDIS_PORT:-6379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
     networks:
       - visioguard
 
@@ -100,7 +134,24 @@ services:
     networks:
       - visioguard
 
+  minio-init:
+    image: minio/mc:RELEASE.2025-04-16T18-13-26Z
+    depends_on:
+      minio:
+        condition: service_started
+    entrypoint: >-
+      /bin/sh -c "until mc alias set local http://minio:9000 \"$${MINIO_ROOT_USER}\" \"$${MINIO_ROOT_PASSWORD}\"; do sleep 2; done
+      && mc mb --ignore-existing local/$${MINIO_BUCKET}"
+    environment:
+      MINIO_ROOT_USER: "${MINIO_ROOT_USER:-minioadmin}"
+      MINIO_ROOT_PASSWORD: "${MINIO_ROOT_PASSWORD:-minioadmin}"
+      MINIO_BUCKET: "${MINIO_BUCKET:-visioguard}"
+    restart: "no"
+    networks:
+      - visioguard
+
 volumes:
+  laravel-vendor:
   pgdata:
   redisdata:
   miniodata:

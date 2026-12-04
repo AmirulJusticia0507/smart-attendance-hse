@@ -30,3 +30,10 @@ RUN apk add --no-cache \
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 WORKDIR /var/www/html
+
+COPY core-laravel/composer.json core-laravel/composer.lock ./
+RUN composer install --no-dev --prefer-dist --no-interaction --no-scripts
+
+COPY core-laravel/ ./
+
+CMD ["php-fpm"]
