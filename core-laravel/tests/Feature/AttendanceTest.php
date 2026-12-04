@@ -42,9 +42,10 @@ class AttendanceTest extends TestCase
             ]),
         ]);
 
-        Sanctum::actingAs($user);
+        Sanctum::actingAs($user, ['attendance:create']);
 
         $response = $this->post('/api/attendance', [
+            'action' => 'check_in',
             'selfie' => UploadedFile::fake()->image('selfie.jpg'),
             'latitude' => -6.2,
             'longitude' => 106.8,
@@ -77,15 +78,18 @@ class AttendanceTest extends TestCase
             ]),
         ]);
 
-        Sanctum::actingAs($user);
+        Sanctum::actingAs($user, ['attendance:create']);
 
         $payload = [
+            'action' => 'check_in',
             'selfie' => UploadedFile::fake()->image('selfie.jpg'),
             'latitude' => -6.2,
             'longitude' => 106.8,
         ];
 
         $this->post('/api/attendance', $payload, ['Accept' => 'application/json'])->assertCreated();
+
+        $payload['action'] = 'check_out';
 
         $this->post('/api/attendance', $payload, ['Accept' => 'application/json'])
             ->assertOk()
@@ -100,9 +104,10 @@ class AttendanceTest extends TestCase
 
         Http::fake();
 
-        Sanctum::actingAs($user);
+        Sanctum::actingAs($user, ['attendance:create']);
 
         $response = $this->post('/api/attendance', [
+            'action' => 'check_in',
             'selfie' => UploadedFile::fake()->image('selfie.jpg'),
             'latitude' => -6.3,
             'longitude' => 106.9,
@@ -129,9 +134,10 @@ class AttendanceTest extends TestCase
             ]),
         ]);
 
-        Sanctum::actingAs($user);
+        Sanctum::actingAs($user, ['attendance:create']);
 
         $response = $this->post('/api/attendance', [
+            'action' => 'check_in',
             'selfie' => UploadedFile::fake()->image('selfie.jpg'),
             'latitude' => -6.2,
             'longitude' => 106.8,
