@@ -34,8 +34,12 @@ class AttendanceController extends Controller
             ], Response::HTTP_SERVICE_UNAVAILABLE);
         }
 
+        $status = $attendance->check_out_at === null
+            ? Response::HTTP_CREATED
+            : Response::HTTP_OK;
+
         return (new AttendanceResource($attendance))
             ->response()
-            ->setStatusCode(Response::HTTP_CREATED);
+            ->setStatusCode($status);
     }
 }

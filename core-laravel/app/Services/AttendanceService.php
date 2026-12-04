@@ -19,7 +19,7 @@ class AttendanceService
     public function __construct(private readonly VisionService $vision) {}
 
     /**
-     * @param  array{latitude: float|string, longitude: float|string, location_label?: string|null}  $data
+     * @param  array{latitude: float|string, longitude: float|string}  $data
      */
     public function record(Employee $employee, array $data, UploadedFile $selfie): Attendance
     {

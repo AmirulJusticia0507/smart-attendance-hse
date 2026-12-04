@@ -22,7 +22,6 @@ class StoreAttendanceRequest extends FormRequest
             'selfie' => ['required', 'image', 'mimes:jpeg,jpg,png', 'max:5120'],
             'latitude' => ['required', 'numeric', 'between:-90,90'],
             'longitude' => ['required', 'numeric', 'between:-180,180'],
-            'location_label' => ['nullable', 'string', 'max:255'],
         ];
     }
 }

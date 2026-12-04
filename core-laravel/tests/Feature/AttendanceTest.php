@@ -88,7 +88,7 @@ class AttendanceTest extends TestCase
         $this->post('/api/attendance', $payload, ['Accept' => 'application/json'])->assertCreated();
 
         $this->post('/api/attendance', $payload, ['Accept' => 'application/json'])
-            ->assertCreated()
+            ->assertOk()
             ->assertJsonPath('data.check_out_at', fn ($value) => $value !== null);
 
         $this->assertDatabaseCount('attendances', 1);

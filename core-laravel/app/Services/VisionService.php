@@ -17,8 +17,7 @@ class VisionService
         private readonly ?int $timeout = null,
         private readonly int $retries = 2,
         private readonly int $retryDelayMs = 200,
-    ) {
-    }
+    ) {}
 
     /**
      * Kirim foto karyawan ke Vision API dan dapatkan embedding 512-d.
@@ -79,16 +78,16 @@ class VisionService
     private function decode(Response $response): array
     {
         if ($response->failed()) {
-            throw new VisionServiceException(sprintf(
-                'Vision API gagal (%d): %s',
-                $response->status(),
-                $response->body(),
-            ));
+            throw new VisionServiceException(sprintf('Vision API gagal (%d).', $response->status()));
+        }
+
+        $data = $response->json();
+
+        if (! is_array($data)) {
+            throw new VisionServiceException('Vision API mengembalikan respons yang tidak valid.');
         }
 
         /** @var array<string, mixed> $data */
-        $data = $response->json();
-
         return $data;
     }
 
