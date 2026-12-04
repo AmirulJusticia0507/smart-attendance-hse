@@ -36,7 +36,7 @@
         </div>
     </div>
 
-    <form method="GET" action="{{ route('admin.safety-violations.index') }}" class="mb-6 grid gap-4 rounded-2xl border border-slate-200 bg-white/80 p-5 shadow-sm backdrop-blur md:grid-cols-2 lg:grid-cols-5 lg:items-end">
+    <form method="GET" action="{{ $userRole = auth()->user()?->role === 'supervisor' ? route('hse.safety-violations.index') : route('admin.safety-violations.index') }}" class="mb-6 grid gap-4 rounded-2xl border border-slate-200 bg-white/80 p-5 shadow-sm backdrop-blur md:grid-cols-2 lg:grid-cols-5 lg:items-end">
         <label class="text-xs font-bold uppercase tracking-wider text-slate-500">
             <span class="mb-2 block">Kamera</span>
             <select class="w-full rounded-xl border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100" name="camera_id">
@@ -71,7 +71,7 @@
 
         <div class="flex gap-2">
             <button type="submit" class="rounded-xl bg-slate-950 px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-slate-950/10 transition hover:-translate-y-0.5 hover:bg-cyan-600">Terapkan</button>
-            <a href="{{ route('admin.safety-violations.index') }}" class="rounded-xl bg-slate-100 px-4 py-2.5 text-sm font-bold text-slate-600 transition hover:bg-slate-200">Reset</a>
+        <a href="{{ $userRole }}" class="rounded-xl bg-slate-100 px-4 py-2.5 text-sm font-bold text-slate-600 transition hover:bg-slate-200">Reset</a>
         </div>
     </form>
 
@@ -127,7 +127,7 @@
         (function () {
             const rows = document.getElementById('violation-rows');
             const lastRefresh = document.getElementById('last-refresh');
-            const endpoint = @json(route('admin.safety-violations.data', request()->query()));
+            const endpoint = @json(route(auth()->user()?->role === 'supervisor' ? 'hse.safety-violations.data' : 'admin.safety-violations.data', request()->query()));
 
             const badge = (text, variant) => {
                 const span = document.createElement('span');

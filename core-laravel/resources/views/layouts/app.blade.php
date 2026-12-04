@@ -16,10 +16,19 @@
 <body class="min-h-screen bg-slate-100 font-sans text-slate-800 antialiased">
     <header class="border-b border-slate-800 bg-slate-950 text-white shadow-lg">
         <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
-            <a class="font-semibold tracking-wide" href="{{ route('admin.employees.index') }}">🛡️ VisioGuard</a>
+            <a class="font-semibold tracking-wide" href="{{ route('dashboard') }}">🛡️ VisioGuard</a>
             <nav class="flex gap-4 text-sm text-slate-300">
-                <a class="transition hover:text-white" href="{{ route('admin.employees.index') }}">Karyawan</a>
-                <a class="transition hover:text-white" href="{{ route('admin.safety-violations.index') }}">Dashboard HSE</a>
+                <a class="transition hover:text-white" href="{{ route('dashboard') }}">Dashboard</a>
+                @can('manage-hr-resources')
+                    <a class="transition hover:text-white" href="{{ route('admin.employees.index') }}">HR & Karyawan</a>
+                @endcan
+                @can('view-hse-dashboard')
+                    <a class="transition hover:text-white" href="{{ route('hse.safety-violations.index') }}">HSE</a>
+                @endcan
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button class="text-slate-300 transition hover:text-white" type="submit">Keluar</button>
+                </form>
             </nav>
         </div>
     </header>

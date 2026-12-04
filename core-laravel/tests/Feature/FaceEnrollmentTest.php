@@ -27,6 +27,7 @@ class FaceEnrollmentTest extends TestCase
     public function test_halaman_pendaftaran_wajah_dapat_diakses(): void
     {
         [$user, $employee] = $this->employee();
+        $user->forceFill(['role' => 'hr'])->save();
 
         $this->actingAs($user)
             ->get(route('admin.employees.face.create', $employee))
@@ -37,6 +38,7 @@ class FaceEnrollmentTest extends TestCase
     public function test_pendaftaran_wajah_menyimpan_embedding_aktif(): void
     {
         [$user, $employee] = $this->employee();
+        $user->forceFill(['role' => 'hr'])->save();
 
         Http::fake([
             'vision.test/*' => Http::response([
@@ -65,6 +67,7 @@ class FaceEnrollmentTest extends TestCase
     public function test_pendaftaran_ulang_menonaktifkan_embedding_lama(): void
     {
         [$user, $employee] = $this->employee();
+        $user->forceFill(['role' => 'hr'])->save();
 
         $old = EmployeeFaceEmbedding::query()->create([
             'employee_id' => $employee->id,
@@ -92,6 +95,7 @@ class FaceEnrollmentTest extends TestCase
     public function test_error_vision_api_ditampilkan_sebagai_validasi(): void
     {
         [$user, $employee] = $this->employee();
+        $user->forceFill(['role' => 'hr'])->save();
 
         Http::fake([
             'vision.test/*' => Http::response(['detail' => 'model unavailable'], 503),

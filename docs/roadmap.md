@@ -34,6 +34,7 @@
 
 ## Fase 4: Pengujian, Optimasi, & Deployment
 - [x] Tambahkan client native iOS SwiftUI untuk login, kamera selfie, Core Location, Keychain, dan check-in/check-out.
+- [x] Pisahkan workspace web berdasarkan role: admin/HR, supervisor HSE, dan employee.
 - [x] Tulis dan jalankan *Feature Test* PHPUnit di Laravel 13 untuk alur absensi dan webhook pelanggaran menggunakan *HTTP Mocking*.
 - [x] Tulis dan jalankan *Unit Test* (`pytest`) di Python untuk menguji *threshold* wajah, penolakan input spoof sederhana, worker, dan PPE detector.
 - [ ] Lakukan *load testing* pada endpoint `/verify` untuk memastikan latensi di bawah 300ms per request.

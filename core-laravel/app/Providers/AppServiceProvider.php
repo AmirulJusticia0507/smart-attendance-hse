@@ -37,6 +37,10 @@ class AppServiceProvider extends ServiceProvider
             return in_array($user->role, ['admin', 'hr'], true);
         });
 
+        Gate::define('view-hse-dashboard', function (User $user): bool {
+            return in_array($user->role, ['admin', 'hr', 'supervisor'], true);
+        });
+
         RateLimiter::for('login', function (Request $request): Limit {
             $email = strtolower((string) $request->input('email', ''));
 

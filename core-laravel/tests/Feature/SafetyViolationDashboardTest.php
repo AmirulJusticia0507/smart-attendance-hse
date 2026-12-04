@@ -28,7 +28,7 @@ class SafetyViolationDashboardTest extends TestCase
         $camera = $this->camera('Gerbang Utama', 'Lobby');
         $this->violation($camera, 'no-helmet', '2026-12-04 02:00:00');
 
-        $this->actingAs(User::factory()->create())
+        $this->actingAs(User::factory()->create(['role' => 'hr']))
             ->get(route('admin.safety-violations.index'))
             ->assertOk()
             ->assertSee('Pemantauan Pelanggaran K3')
@@ -45,7 +45,7 @@ class SafetyViolationDashboardTest extends TestCase
         $this->violation($lobby, 'no-vest', '2026-11-01 09:00:00');
         $this->violation($warehouse, 'no-helmet', '2026-12-04 05:00:00');
 
-        $response = $this->actingAs(User::factory()->create())
+        $response = $this->actingAs(User::factory()->create(['role' => 'hr']))
             ->getJson(route('admin.safety-violations.data', [
                 'camera_id' => $lobby->id,
                 'date_from' => '2026-12-01',
@@ -63,7 +63,7 @@ class SafetyViolationDashboardTest extends TestCase
         $this->violation($camera, 'no-helmet', '2026-12-04 02:00:00', 'open');
         $this->violation($camera, 'no-vest', '2026-12-04 03:00:00', 'resolved');
 
-        $this->actingAs(User::factory()->create())
+        $this->actingAs(User::factory()->create(['role' => 'hr']))
             ->getJson(route('admin.safety-violations.data', ['status' => 'resolved']))
             ->assertOk()
             ->assertJsonCount(1, 'data')
@@ -72,7 +72,7 @@ class SafetyViolationDashboardTest extends TestCase
 
     public function test_filter_kamera_harus_valid(): void
     {
-        $this->actingAs(User::factory()->create())
+        $this->actingAs(User::factory()->create(['role' => 'hr']))
             ->getJson(route('admin.safety-violations.data', ['camera_id' => 999_999]))
             ->assertUnprocessable()
             ->assertJsonValidationErrors('camera_id');
