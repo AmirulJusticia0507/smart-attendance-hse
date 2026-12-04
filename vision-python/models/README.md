@@ -1,67 +1,22 @@
-# Model Deteksi APD (PPE)
+# Model Deteksi APD
 
-Folder ini adalah lokasi default bobot model YOLOv8 untuk deteksi Alat
-Pelindung Diri. **File bobot tidak di-commit** (lihat `.gitignore`).
+Model awal yang disediakan: [`ppe-compliance-yolov8.pt`](./ppe-compliance-yolov8.pt), YOLOv8n fine-tuned untuk pemantauan APD di lokasi konstruksi/industri. Model dirilis oleh [innovativeskipper di Hugging Face](https://huggingface.co/innovativeskipper/ppe-compliance-yolov8) dengan lisensi MIT. Pertahankan atribusi sumber ini jika bobot disalin atau didistribusikan.
 
-## Kontrak kelas
+Set `PPE_MODEL_PATH=models/ppe-compliance-yolov8.pt`. Compose mengirim nilai ini ke container Vision; file berada di folder `models/` yang di-mount ke `/app/models/`. Untuk inferensi, build service Vision dengan dependency AI:
 
-Model wajib memakai empat kelas berikut, dengan urutan `names` pada
-`data.yaml` yang sama persis:
+```bash
+INSTALL_AI_DEPS=true docker compose build vision
+docker compose up -d vision
+```
 
-| ID | Nama kelas | Arti                          |
-|----|------------|-------------------------------|
-| 0  | `helmet`   | Memakai helm keselamatan      |
-| 1  | `no-helmet`| Tidak memakai helm (pelanggaran) |
-| 2  | `vest`     | Memakai rompi keselamatan     |
-| 3  | `no-vest`  | Tidak memakai rompi (pelanggaran) |
+Model sumber memiliki 10 kelas. Detector memakai kelas hardhat, no-hardhat, safety vest, dan no-safety vest; nama kelas dinormalisasi ke kontrak internal `helmet`, `no-helmet`, `vest`, dan `no-vest`. Kelas lain diabaikan oleh worker.
 
-Label dari dataset publik yang umum (`hardhat`, `safety_vest`, dst.)
-dinormalisasi otomatis oleh `app/services/ppe_detector.py`, tetapi format di
-atas tetap yang direkomendasikan.
+Model ini adalah baseline umum, bukan model yang sudah dievaluasi untuk kamera, seragam, jarak, atau kondisi pencahayaan proyek ini. Validasi rekaman CCTV setempat dan sesuaikan threshold sebelum mengandalkan alert untuk tindakan keselamatan.
 
-## Menyiapkan bobot
+Jika ingin ekspor ONNX setelah dependency AI terpasang:
 
-1. Latih model di dataset APD (mis. *SHWD* atau dataset internal perusahaan)
-   dengan Ultralytics:
+```bash
+docker compose exec vision yolo export model=models/ppe-compliance-yolov8.pt format=onnx opset=17
+```
 
-   ```bash
-   yolo detect train data=ppe.yaml model=yolov8n.pt epochs=100 imgsz=640
-   ```
-
-2. Ekspor ke format ringan untuk inferensi (opsional, untuk latensi rendah):
-
-   ```bash
-   yolo export model=runs/detect/train/weights/best.pt format=onnx opset=17
-   # atau, di mesin ber-GPU NVIDIA:
-   yolo export model=runs/detect/train/weights/best.pt format=engine half=True
-   ```
-
-3. Salin hasilnya ke folder ini, misalnya:
-
-   ```
-   vision-python/models/ppe_yolov8n.onnx
-   ```
-
-4. Arahkan environment variable ke file tersebut:
-
-   ```env
-   PPE_MODEL_PATH=models/ppe_yolov8n.onnx
-   PPE_CONFIDENCE_THRESHOLD=0.35
-   PPE_IOU_THRESHOLD=0.45
-   PPE_IMAGE_SIZE=640
-   PPE_DEVICE=cpu
-   PPE_COOLDOWN_SECONDS=300
-   ```
-
-Jika `PPE_MODEL_PATH` kosong atau file tidak ada, service tetap berjalan
-(face recognition tidak terpengaruh) dan hanya fitur deteksi APD yang
-mengembalikan `ModelUnavailableError`.
-
-## Catatan performa
-
-- `yolov8n` paling cepat dan cukup untuk kamera CCTV resolusi rendah;
-  gunakan `yolov8s`/`yolov8m` bila akurasi perlu ditingkatkan.
-- Untuk GPU, set `PPE_DEVICE=cuda:0` dan pasang `onnxruntime-gpu` atau
-  gunakan format TensorRT (`.engine`).
-- Cooldown 5 menit per `track_id` diterapkan di `rtsp_worker.py` agar satu
-  pelanggar tidak membanjiri antrean notifikasi.
+Arahkan `PPE_MODEL_PATH` ke hasil ekspor hanya setelah inferensi ONNX dibandingkan dengan checkpoint `.pt` pada rekaman validasi yang sama. Untuk GPU NVIDIA, ekspor TensorRT harus dilakukan pada lingkungan yang kompatibel dengan versi CUDA/TensorRT target.

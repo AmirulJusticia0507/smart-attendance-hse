@@ -1,4 +1,4 @@
-# Bobot model tidak di-commit karena berukuran besar (puluhan-ratusan MB).
+# Bobot eksperimen besar tetap diabaikan; baseline PPE kecil di bawah di-track.
 *.pt
 *.pth
 *.onnx
@@ -6,4 +6,5 @@
 *.trt
 *.tflite
 *.openvino
+!ppe-compliance-yolov8.pt
 runs/

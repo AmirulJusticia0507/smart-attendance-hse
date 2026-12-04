@@ -6,7 +6,7 @@ Monorepo untuk aplikasi absensi biometrik dan pemantauan keselamatan kerja. Lara
 
 - API Laravel tersedia untuk login/logout, pengelolaan lokasi kerja dan karyawan, enrollment wajah, serta check-in/check-out dengan geofence.
 - Layanan FastAPI memiliki endpoint enrollment dan verifikasi wajah. Alur ini memerlukan model InsightFace dan konfigurasi database pgvector.
-- Backend webhook, dashboard pelanggaran, queue notifikasi, serta worker RTSP sudah tersedia. Deteksi APD memerlukan bobot YOLO yang belum disertakan di repository; lihat `vision-python/models/README.md`.
+- Backend webhook, dashboard pelanggaran, queue notifikasi, worker RTSP, dan bobot baseline YOLOv8n tersedia. Validasi threshold pada rekaman CCTV proyek tetap diperlukan; lihat `vision-python/models/README.md`.
 - Setup Docker tersedia, tetapi keberhasilan menarik image MinIO bergantung pada akses registry dari mesin lokal.
 
 ## Struktur

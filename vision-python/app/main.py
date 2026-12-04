@@ -18,7 +18,14 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     settings = get_settings()
 
     is_local_env = settings.app_env.lower() in {"local", "development", "testing"}
-    is_placeholder_key = settings.vision_api_key.strip().lower() in {"change-me", "changeme", ""}
+    normalized_key = settings.vision_api_key.strip().lower()
+    is_placeholder_key = normalized_key in {
+        "change-me",
+        "changeme",
+        "local-development-key",
+        "secret",
+        "",
+    } or len(settings.vision_api_key.strip()) < 32
 
     if not is_local_env and is_placeholder_key:
         raise RuntimeError("VISION_API_KEY must be set to a non-placeholder value")

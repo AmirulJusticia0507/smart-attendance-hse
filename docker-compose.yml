@@ -26,7 +26,7 @@ services:
       - laravel-vendor:/var/www/html/vendor
     environment:
       APP_ENV: "${APP_ENV:-local}"
-      APP_DEBUG: "${APP_DEBUG:-true}"
+      APP_DEBUG: "${APP_DEBUG:-false}"
       APP_URL: "${APP_URL:-http://localhost:8000}"
       DB_CONNECTION: pgsql
       DB_HOST: postgres
@@ -87,6 +87,12 @@ services:
       - ./vision-python:/app:cached
     environment:
       VISION_API_KEY: "${VISION_API_KEY:?Set VISION_API_KEY in the root .env file}"
+      PPE_MODEL_PATH: "${PPE_MODEL_PATH:-models/ppe-compliance-yolov8.pt}"
+      PPE_CONFIDENCE_THRESHOLD: "${PPE_CONFIDENCE_THRESHOLD:-0.35}"
+      PPE_IOU_THRESHOLD: "${PPE_IOU_THRESHOLD:-0.45}"
+      PPE_IMAGE_SIZE: "${PPE_IMAGE_SIZE:-640}"
+      PPE_DEVICE: "${PPE_DEVICE:-cpu}"
+      PPE_COOLDOWN_SECONDS: "${PPE_COOLDOWN_SECONDS:-300}"
       APP_ENV: "${APP_ENV:-local}"
       DATABASE_URL: "postgresql+psycopg://${DB_USERNAME:-visioguard}:${DB_PASSWORD:-secret}@postgres:5432/${DB_DATABASE:-visioguard}"
       REDIS_URL: "redis://redis:6379/0"
