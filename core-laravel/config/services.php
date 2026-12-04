@@ -46,4 +46,12 @@ return [
         'chat_id' => env('HSE_TELEGRAM_CHAT_ID'),
     ],
 
+    'griphub' => [
+        'base_url' => rtrim((string) env('GRIPHUB_BASE_URL', 'https://griphubrouter.web.id/v1'), '/'),
+        'api_key' => env('GRIPHUB_API_KEY'),
+        'model' => env('GRIPHUB_MODEL'),
+        'image_model' => env('GRIPHUB_IMAGE_MODEL', 'gpt-image'),
+        'timeout' => (int) env('GRIPHUB_TIMEOUT', 60),
+    ],
+
 ];
