@@ -28,6 +28,7 @@ class EmployeeFaceEmbedding extends Model
     protected function casts(): array
     {
         return [
+            'embedding' => 'array',
             'quality_score' => 'float',
             'is_active' => 'boolean',
         ];
