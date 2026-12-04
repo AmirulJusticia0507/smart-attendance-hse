@@ -34,9 +34,12 @@
 
 ## Fase 4: Pengujian, Optimasi, & Deployment
 - [x] Tambahkan client native iOS SwiftUI untuk login, kamera selfie, Core Location, Keychain, dan check-in/check-out.
-- [ ] Tulis *Feature Test* (Pest PHP) di Laravel 13 untuk alur absensi dan webhook pelanggaran menggunakan *HTTP Mocking*.
-- [ ] Tulis *Unit Test* (`pytest`) di Python untuk menguji akurasi *threshold* wajah dan penolakan foto *spoofing*.
+- [x] Tulis dan jalankan *Feature Test* PHPUnit di Laravel 13 untuk alur absensi dan webhook pelanggaran menggunakan *HTTP Mocking*.
+- [x] Tulis dan jalankan *Unit Test* (`pytest`) di Python untuk menguji *threshold* wajah, penolakan input spoof sederhana, worker, dan PPE detector.
 - [ ] Lakukan *load testing* pada endpoint `/verify` untuk memastikan latensi di bawah 300ms per request.
+  - [x] Sediakan harness `scripts/bench_verify.py` yang melaporkan mean/p50/p95/p99/max.
 - [x] Tambahkan PWA installable (manifest, service worker, dan app icon) untuk dashboard web.
 - [x] Tambahkan scaffold deployment Vercel untuk Laravel stateless dan dokumentasikan service eksternal yang wajib tetap persistent.
-- [ ] Siapkan konfigurasi produksi (HTTPS, backup otomatis PostgreSQL, dan *lifecycle policy* bucket MinIO).
+- [x] Siapkan konfigurasi produksi HTTPS, script backup PostgreSQL, dan lifecycle policy bucket MinIO yang memakai masa retensi wajib dari operator.
+
+> Deployment tetap membutuhkan sertifikat TLS, secrets production, jadwal backup host, dan masa retensi yang ditetapkan operator.

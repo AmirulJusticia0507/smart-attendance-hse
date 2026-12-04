@@ -3,31 +3,43 @@
 @section('title', 'Pemantauan K3 — VisioGuard HSE')
 
 @section('content')
-    <h1>Pemantauan Pelanggaran K3</h1>
-    <p class="muted">
+    <div class="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+            <p class="mb-2 text-xs font-bold uppercase tracking-[0.25em] text-cyan-600">HSE command center</p>
+            <h1 class="text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">Pemantauan Pelanggaran K3</h1>
+        </div>
+        <span class="inline-flex items-center gap-2 self-start rounded-full border border-cyan-200 bg-cyan-50 px-3 py-1.5 text-xs font-semibold text-cyan-700 sm:self-auto">
+            <span class="h-2 w-2 animate-pulse rounded-full bg-cyan-500"></span>
+            Live monitoring
+        </span>
+    </div>
+    <p class="mb-6 text-sm text-slate-500">
         Deteksi APD dari kamera CCTV. Halaman menyegarkan data secara otomatis setiap 10 detik.
-        <span id="last-refresh" class="muted"></span>
+        <span id="last-refresh" class="font-medium text-slate-700"></span>
     </p>
 
-    <div class="stats">
-        <div class="stat">
-            <span class="stat-label">Pelanggaran hari ini</span>
-            <strong>{{ $stats['today'] }}</strong>
+    <div class="mb-8 grid gap-4 md:grid-cols-3">
+        <div class="group relative overflow-hidden rounded-2xl border border-rose-100 bg-gradient-to-br from-white to-rose-50 p-5 shadow-sm shadow-rose-100/50">
+            <div class="absolute -right-8 -top-8 h-24 w-24 rounded-full bg-rose-200/40 blur-2xl transition group-hover:scale-150"></div>
+            <span class="relative text-xs font-bold uppercase tracking-wider text-rose-600">Pelanggaran hari ini</span>
+            <strong class="relative mt-3 block text-4xl font-black text-slate-950">{{ $stats['today'] }}</strong>
         </div>
-        <div class="stat">
-            <span class="stat-label">Belum ditindak</span>
-            <strong>{{ $stats['open'] }}</strong>
+        <div class="group relative overflow-hidden rounded-2xl border border-amber-100 bg-gradient-to-br from-white to-amber-50 p-5 shadow-sm shadow-amber-100/50">
+            <div class="absolute -right-8 -top-8 h-24 w-24 rounded-full bg-amber-200/40 blur-2xl transition group-hover:scale-150"></div>
+            <span class="relative text-xs font-bold uppercase tracking-wider text-amber-600">Belum ditindak</span>
+            <strong class="relative mt-3 block text-4xl font-black text-slate-950">{{ $stats['open'] }}</strong>
         </div>
-        <div class="stat">
-            <span class="stat-label">Kamera aktif</span>
-            <strong>{{ $stats['cameras'] }}</strong>
+        <div class="group relative overflow-hidden rounded-2xl border border-cyan-100 bg-gradient-to-br from-white to-cyan-50 p-5 shadow-sm shadow-cyan-100/50">
+            <div class="absolute -right-8 -top-8 h-24 w-24 rounded-full bg-cyan-200/40 blur-2xl transition group-hover:scale-150"></div>
+            <span class="relative text-xs font-bold uppercase tracking-wider text-cyan-600">Kamera aktif</span>
+            <strong class="relative mt-3 block text-4xl font-black text-slate-950">{{ $stats['cameras'] }}</strong>
         </div>
     </div>
 
-    <form method="GET" action="{{ route('admin.safety-violations.index') }}" class="filters">
-        <label>
-            Kamera
-            <select name="camera_id">
+    <form method="GET" action="{{ route('admin.safety-violations.index') }}" class="mb-6 grid gap-4 rounded-2xl border border-slate-200 bg-white/80 p-5 shadow-sm backdrop-blur md:grid-cols-2 lg:grid-cols-5 lg:items-end">
+        <label class="text-xs font-bold uppercase tracking-wider text-slate-500">
+            <span class="mb-2 block">Kamera</span>
+            <select class="w-full rounded-xl border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100" name="camera_id">
                 <option value="">Semua kamera</option>
                 @foreach ($cameras as $camera)
                     <option value="{{ $camera->id }}" @selected((int) ($filters['camera_id'] ?? 0) === $camera->id)>
@@ -37,19 +49,19 @@
             </select>
         </label>
 
-        <label>
-            Dari tanggal
-            <input type="date" name="date_from" value="{{ $filters['date_from'] ?? '' }}">
+        <label class="text-xs font-bold uppercase tracking-wider text-slate-500">
+            <span class="mb-2 block">Dari tanggal</span>
+            <input class="w-full rounded-xl border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100" type="date" name="date_from" value="{{ $filters['date_from'] ?? '' }}">
         </label>
 
-        <label>
-            Sampai tanggal
-            <input type="date" name="date_to" value="{{ $filters['date_to'] ?? '' }}">
+        <label class="text-xs font-bold uppercase tracking-wider text-slate-500">
+            <span class="mb-2 block">Sampai tanggal</span>
+            <input class="w-full rounded-xl border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100" type="date" name="date_to" value="{{ $filters['date_to'] ?? '' }}">
         </label>
 
-        <label>
-            Status
-            <select name="status">
+        <label class="text-xs font-bold uppercase tracking-wider text-slate-500">
+            <span class="mb-2 block">Status</span>
+            <select class="w-full rounded-xl border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100" name="status">
                 <option value="">Semua status</option>
                 @foreach (\App\Models\SafetyViolation::STATUSES as $status)
                     <option value="{{ $status }}" @selected(($filters['status'] ?? '') === $status)>{{ $status }}</option>
@@ -57,37 +69,40 @@
             </select>
         </label>
 
-        <button type="submit" class="btn">Terapkan</button>
-        <a href="{{ route('admin.safety-violations.index') }}" class="btn btn-secondary">Reset</a>
+        <div class="flex gap-2">
+            <button type="submit" class="rounded-xl bg-slate-950 px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-slate-950/10 transition hover:-translate-y-0.5 hover:bg-cyan-600">Terapkan</button>
+            <a href="{{ route('admin.safety-violations.index') }}" class="rounded-xl bg-slate-100 px-4 py-2.5 text-sm font-bold text-slate-600 transition hover:bg-slate-200">Reset</a>
+        </div>
     </form>
 
-    <table>
-        <thead>
+    <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <table class="min-w-full divide-y divide-slate-200">
+        <thead class="bg-slate-950">
             <tr>
-                <th>Waktu</th>
-                <th>Kamera</th>
-                <th>Jenis</th>
-                <th>Keyakinan</th>
-                <th>Status</th>
-                <th>Bukti</th>
+                <th class="px-6 py-4 text-left text-xs font-bold uppercase tracking-wider text-slate-300">Waktu</th>
+                <th class="px-6 py-4 text-left text-xs font-bold uppercase tracking-wider text-slate-300">Kamera</th>
+                <th class="px-6 py-4 text-left text-xs font-bold uppercase tracking-wider text-slate-300">Jenis</th>
+                <th class="px-6 py-4 text-left text-xs font-bold uppercase tracking-wider text-slate-300">Keyakinan</th>
+                <th class="px-6 py-4 text-left text-xs font-bold uppercase tracking-wider text-slate-300">Status</th>
+                <th class="px-6 py-4 text-left text-xs font-bold uppercase tracking-wider text-slate-300">Bukti</th>
             </tr>
         </thead>
         <tbody id="violation-rows">
             @forelse ($violations as $violation)
-                <tr>
-                    <td>{{ $violation->detected_at?->format('d M Y H:i') }}</td>
-                    <td>
+                <tr class="transition hover:bg-cyan-50/40">
+                    <td class="whitespace-nowrap px-6 py-4 text-sm text-slate-500">{{ $violation->detected_at?->format('d M Y H:i') }}</td>
+                    <td class="px-6 py-4 text-sm font-semibold text-slate-800">
                         {{ $violation->camera?->name ?? '-' }}
                         @if ($violation->camera?->location)
-                            <span class="muted">— {{ $violation->camera->location }}</span>
+                            <span class="block text-xs font-normal text-slate-400">— {{ $violation->camera->location }}</span>
                         @endif
                     </td>
-                    <td><span class="badge badge-violation">{{ $violation->violation_type }}</span></td>
-                    <td>{{ number_format((float) $violation->confidence * 100, 1) }}%</td>
-                    <td><span class="badge badge-{{ $violation->status }}">{{ $violation->status }}</span></td>
-                    <td>
+                    <td class="px-6 py-4"><span class="rounded-full bg-rose-100 px-2.5 py-1 text-xs font-bold text-rose-700">{{ $violation->violation_type }}</span></td>
+                    <td class="px-6 py-4 text-sm font-semibold text-slate-700">{{ number_format((float) $violation->confidence * 100, 1) }}%</td>
+                    <td class="px-6 py-4"><span class="rounded-full px-2.5 py-1 text-xs font-bold {{ $violation->status === 'open' ? 'bg-amber-100 text-amber-700' : ($violation->status === 'acknowledged' ? 'bg-blue-100 text-blue-700' : 'bg-emerald-100 text-emerald-700') }}">{{ $violation->status }}</span></td>
+                    <td class="px-6 py-4">
                         @if ($violation->evidence_path)
-                            <a href="#" class="evidence-link" data-path="{{ $violation->evidence_path }}">Lihat foto</a>
+                            <a href="#" class="font-semibold text-cyan-600 transition hover:text-cyan-800" data-path="{{ $violation->evidence_path }}">Lihat foto</a>
                         @else
                             -
                         @endif
@@ -95,32 +110,17 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="6" class="muted">Belum ada pelanggaran pada filter ini.</td>
+                    <td colspan="6" class="px-6 py-10 text-center text-sm text-slate-500">Belum ada pelanggaran pada filter ini.</td>
                 </tr>
             @endforelse
         </tbody>
     </table>
+    </div>
 
-    <div style="margin-top:1rem;">
+    <div class="mt-6">
         {{ $violations->links() }}
     </div>
 @endsection
-
-@push('styles')
-    <style>
-        .stats { display: flex; gap: 1rem; margin: 1.5rem 0; flex-wrap: wrap; }
-        .stat { background: #fff; border-radius: .5rem; padding: 1rem 1.25rem; min-width: 160px; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
-        .stat-label { display: block; color: #6b7280; font-size: .8rem; text-transform: uppercase; }
-        .stat strong { font-size: 1.6rem; }
-        .filters { display: flex; gap: .75rem; flex-wrap: wrap; align-items: end; margin-bottom: 1rem; }
-        .filters label { display: flex; flex-direction: column; font-size: .8rem; color: #6b7280; gap: .25rem; }
-        .filters select, .filters input { padding: .45rem .6rem; border: 1px solid #d1d5db; border-radius: .375rem; }
-        .badge-violation { background: #fee2e2; color: #991b1b; }
-        .badge-open { background: #fef3c7; color: #92400e; }
-        .badge-acknowledged { background: #dbeafe; color: #1e40af; }
-        .badge-resolved { background: #dcfce7; color: #166534; }
-    </style>
-@endpush
 
 @push('scripts')
     <script>
@@ -131,7 +131,13 @@
 
             const badge = (text, variant) => {
                 const span = document.createElement('span');
-                span.className = 'badge badge-' + variant;
+                const colors = {
+                    violation: 'bg-rose-100 text-rose-700',
+                    open: 'bg-amber-100 text-amber-700',
+                    acknowledged: 'bg-blue-100 text-blue-700',
+                    resolved: 'bg-emerald-100 text-emerald-700',
+                };
+                span.className = 'rounded-full px-2.5 py-1 text-xs font-bold ' + (colors[variant] || colors.open);
                 span.textContent = text;
                 return span;
             };
@@ -152,8 +158,9 @@
                 if (!items.length) {
                     const td = cell('Belum ada pelanggaran pada filter ini.');
                     td.colSpan = 6;
-                    td.classList.add('muted');
+                    td.classList.add('px-6', 'py-10', 'text-center', 'text-sm', 'text-slate-500');
                     const tr = document.createElement('tr');
+                    tr.className = 'transition hover:bg-cyan-50/40';
                     tr.appendChild(td);
                     rows.appendChild(tr);
                     return;
