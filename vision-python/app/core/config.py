@@ -33,6 +33,17 @@ class Settings(BaseSettings):
     # Jeda antar notifikasi untuk pelanggar/track yang sama.
     ppe_cooldown_seconds: int = 300
 
+    # Worker CCTV: daftar kamera dalam JSON, mis.
+    # [{"id": 1, "name": "Gerbang", "rtsp_url": "rtsp://user:pass@host/stream"}]
+    rtsp_cameras_json: str | None = None
+    rtsp_tracker: str = "bytetrack.yaml"
+    rtsp_jpeg_quality: int = 85
+    rtsp_reconnect_seconds: int = 5
+
+    # Endpoint internal Laravel (webhook pelanggaran K3).
+    laravel_internal_url: str = "http://nginx"
+    laravel_internal_timeout: float = 10.0
+
     database_url: str | None = None
 
 

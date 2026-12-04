@@ -132,6 +132,10 @@ class PpeDetector:
     def is_ready(self) -> bool:
         return bool(self.model_path) and Path(self.model_path).is_file()
 
+    def model(self) -> Any:
+        """Muat (sekali) dan kembalikan objek model Ultralytics."""
+        return self._ensure_model()
+
     def _ensure_model(self) -> Any:
         if self._model is not None:
             return self._model
